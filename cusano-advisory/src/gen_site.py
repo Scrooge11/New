@@ -20,6 +20,11 @@ def ph(label):
     return f'<span class="ph" data-ph="{esc(label)}">[{esc(label)}]</span>'
 
 
+def fee(p):
+    """'750+' renders as 'From $750'."""
+    return f'From ${p[:-1]}' if p.endswith('+') else f'${p}'
+
+
 def money(n):
     return f'${n:,}'
 
@@ -72,7 +77,7 @@ ORG = {
     "description": "Paid building advisory from Don Cusano, a general contractor with more than 40 years of experience: hourly advice, monthly advisory, town code and permit navigation, plan and bid review, and construction cost estimates.",
     "logo": U + "/assets/brand/cusano-mark.png", "image": U + "/assets/og-image.png",
     "areaServed": {"@type": "State", "name": "Massachusetts"},
-    "founder": {"@type": "Person", "name": C.PERSON, "jobTitle": "Founder and lead advisor"},
+    "founder": {"@type": "Person", "name": C.PERSON, "jobTitle": "Founder"},
     "priceRange": "$$$",
     "knowsAbout": ["General contracting", "Plastering", "Carpentry", "Electrical", "Plumbing", "Landscaping", "Massachusetts building code", "Construction cost estimating"],
 }
@@ -328,13 +333,13 @@ def index():
 
 <section class="section rv" aria-labelledby="who-h"><div class="wrap">
   <div class="head"><div>{eyebrow('Who Don helps')}<h2 id="who-h">An experienced builder on your side of the table.</h2></div>
-  <p class="lede">Contractors have their own interests. Don&rsquo;s only job here is yours: straight answers from someone who has done the work.</p></div>
+  <p class="lede">Contractors have their own interests. Don works for you: straight answers from someone who has done the work.</p></div>
   <div class="trio">{trio}</div>
 </div></section>
 
 <section class="section stone rv" aria-labelledby="svc-h"><div class="wrap">
   <div class="head"><div>{eyebrow('What you get')}<h2 id="svc-h">Everything a builder knows, when you need it.</h2></div>
-  <p class="lede">Hourly answers, monthly advisory, town code and permits, bid reviews, trusted trades and construction financing through our affiliated lender.</p></div>
+  <p class="lede">Hourly answers, monthly advisory, town code and permits, bid reviews and trusted trades. Plus an introduction to our family&rsquo;s construction lender.</p></div>
   <div class="svc-grid">{svc_cards()}</div>
 </div></section>
 
@@ -350,13 +355,13 @@ def index():
       {eyebrow('Don&rsquo;s time')}
       <p class="rate num">{money(C.RATE)}<small>/ hour</small></p>
       <p>{C.FIRST_SESSION}</p>
-      <ul><li><span>{C.PACKS[0][0]}</span><span class="num">{money(C.PACKS[0][1])}</span></li><li><span>{C.PACKS[1][0]}</span><span class="num">{money(C.PACKS[1][1])}</span></li><li><span>Monthly plans</span><span class="num">from {money(C.RETAINERS[0]["price"])}</span></li><li><span>Fixed-fee reviews</span><span class="num">from $450</span></li></ul>
+      <ul><li><span>{C.PACKS[0][0]}</span><span class="num">{money(C.PACKS[0][1])}</span></li><li><span>{C.PACKS[1][0]}</span><span class="num">{money(C.PACKS[1][1])}</span></li><li><span>Monthly plans</span><span class="num">from {money(C.RETAINERS[0]["price"])}</span></li><li><span>Fixed-fee services</span><span class="num">from $450</span></li></ul>
       <a class="btn btn-p" href="pricing.html">See all pricing {ARROW}</a>
     </div>
     <div>
       {eyebrow('Pricing')}
-      <h2 id="price-h">Clear prices, paid up front. No surprises.</h2>
-      <p class="lede" style="margin-top:24px">An hour with Don costs less than most change orders. Prices are published so you know where you stand before the first call.</p>
+      <h2 id="price-h">Clear prices, paid up front.</h2>
+      <p class="lede" style="margin-top:24px">One good hour can head off a change order that costs far more. Prices are published so you know where you stand before the first call.</p>
       <div class="policy" style="margin-top:32px">{icon('clock')}<div><h3 class="serif-h3" style="margin-bottom:8px">Why the first call is short</h3><p class="muted">Advice is what we sell. The 15-minute fit call is free so you can meet Don and make sure it&rsquo;s a fit. It isn&rsquo;t a consultation, and that keeps every paid hour focused on your project.</p></div></div>
     </div>
   </div>
@@ -366,8 +371,8 @@ def index():
   <figure class="portrait rv-i"><div class="pp"><img src="assets/brand/cusano-mark.svg" alt="" width="104" height="104"><span>Founder</span><strong>{C.PERSON}</strong></div><figcaption>{ph('Photo of Don')} to replace this panel before launch.</figcaption></figure>
   <div>
     {eyebrow('About Don')}
-    <h2 id="about-h">Started with a trowel. Built everything since.</h2>
-    <p class="lede" style="margin-top:24px">Don began his career as a plasterer, then spent more than forty years as a general contractor. He knows how every trade fits together because he has managed all of them.</p>
+    <h2 id="about-h">Started with a trowel. Forty years running jobs since.</h2>
+    <p class="lede" style="margin-top:24px">Don began his career as a plasterer, then spent more than forty years as a general contractor. He knows how the trades fit together because coordinating them has been his job for four decades.</p>
     <ul class="trades">{''.join(f'<li>{t}</li>' for t in C.TRADES[:6])}</ul>
     <a class="text-link" href="about.html">Read Don&rsquo;s story {ARROW}</a>
   </div>
@@ -395,20 +400,21 @@ def services():
   <div class="rate-card rv-i"><p class="eyebrow"><span class="dim" aria-hidden="true"></span>{esc(C.CONTRACTOR_PLAN[0])}</p><p class="rate num">{money(C.CONTRACTOR_PLAN[1])}<small>/ month</small></p><p>Month to month. Cancel with 30 days&rsquo; notice.</p></div>
 </div></section>'''
     ld = {"@context": "https://schema.org", "@type": "ItemList", "itemListElement": [
-        {"@type": "ListItem", "position": i + 1, "item": {"@type": "Service", "name": s["title"], "description": s["short"], "provider": {"@id": U + "/#business"}, "url": f"{U}/services.html#{s['slug']}"}} for i, s in enumerate(C.SERVICES)]}
-    body = page_hero('Services', 'Six ways to put forty years of building on your project.',
-                     'Pay for an hour, a fixed-fee review or a monthly plan. Every service comes from one person who has worked every trade.', 'Services') + \
+        {"@type": "ListItem", "position": i + 1, "item": {"@type": "Service", "name": s["title"], "description": s["short"], "provider": {"@id": U + "/#business"}, "url": f"{U}/services.html#{s['slug']}"}} for i, s in enumerate([x for x in C.SERVICES if not x.get('affiliate')])]}
+    body = page_hero('Services', 'Five ways to put forty years of building on your project.',
+                     'Pay for an hour, a fixed-fee review or a monthly plan, all from one person who knows the trades. Plus an introduction to our family&rsquo;s lender if you want one.', 'Services') + \
         f'<section class="section"><div class="wrap">{"".join(blocks)}</div></section>' + contractor + cta_band()
     return head('Building Advice Services | Cusano Building Advisory', 'Hourly building advice, monthly advisory, Massachusetts town code and permit help, plan and bid review, trusted trades and construction financing.',
                 'services.html', [ORG, ld, breadcrumb('Services', 'services.html')]) + header('services.html') + body + footer()
 
 
 def pricing():
-    rows = ''.join(f'<tr id="{slug}"><td><span class="pkg">{esc(n)}</span><span class="desc">{esc(d)}</span></td><td><span class="price num">${p}</span></td></tr>' for n, p, d, slug in C.FIXED)
+    rows = ''.join(f'<tr id="{slug}"><td><span class="pkg">{esc(n)}</span><span class="desc">{esc(d)}</span></td><td><span class="price num">{fee(p)}</span></td></tr>' for n, p, d, slug in C.FIXED)
     packs = ''.join(f'<li><span>{esc(n)}</span><span class="num">{money(p)}</span></li>' for n, p, _ in C.PACKS)
     terms = ''.join(f'<li><strong>{esc(a)}</strong><span>{esc(b)}</span></li>' for a, b in C.TERMS)
     offers = [{"@type": "Offer", "name": "Hourly advice", "price": str(C.RATE), "priceCurrency": "USD", "unitText": "hour"}] + \
-             [{"@type": "Offer", "name": t["name"], "price": str(t["price"]), "priceCurrency": "USD", "unitText": "month"} for t in C.RETAINERS]
+             [{"@type": "Offer", "name": t["name"], "price": str(t["price"]), "priceCurrency": "USD", "unitText": "month"} for t in C.RETAINERS] + \
+             [{"@type": "Offer", "name": C.CONTRACTOR_PLAN[0], "price": str(C.CONTRACTOR_PLAN[1]), "priceCurrency": "USD", "unitText": "month"}]
     ld = {"@context": "https://schema.org", "@type": "Service", "name": "Building advisory", "provider": {"@id": U + "/#business"}, "areaServed": "Massachusetts",
           "offers": offers}
     body = page_hero('Pricing', 'Published prices, paid up front.',
@@ -431,9 +437,9 @@ def pricing():
 
 <section class="section stone rv" aria-labelledby="plans-h"><div class="wrap">
   <div class="head"><div>{eyebrow('Monthly advisory')}<h2 id="plans-h">Keep Don in your corner for the whole build.</h2></div>
-  <p class="lede">Set hours each month, site visits and fast replies. On an $800k build, Build Partner works out to under 3% of construction cost.</p></div>
+  <p class="lede">Set hours each month, site visits and fast replies. On a 10-month, $800k build, Build Partner comes to about $22,500, under 3% of construction cost.</p></div>
   <div class="tiers">{tier_cards()}</div>
-  <p class="small muted" style="margin-top:24px" id="contractors">For general contractors and trade businesses: <strong>{esc(C.CONTRACTOR_PLAN[0])}</strong>, {money(C.CONTRACTOR_PLAN[1])} a month. {esc(C.CONTRACTOR_PLAN[2])}</p>
+  <p class="small muted" style="margin-top:24px" id="contractors"><strong>{esc(C.CONTRACTOR_PLAN[0])}</strong>, {money(C.CONTRACTOR_PLAN[1])} a month, month to month with 30 days&rsquo; notice: {esc(C.CONTRACTOR_PLAN[2])}</p>
 </div></section>
 
 <section class="section rv" aria-labelledby="fixed-h"><div class="wrap">
@@ -453,23 +459,23 @@ def pricing():
 
 def financing():
     lender = esc(C.LENDER_NAME) if C.LENDER_NAME else ph('Lender legal name')
-    lic = esc(C.LENDER_LICENSE) if C.LENDER_LICENSE else ph('Licence type and number / NMLS ID, as confirmed by counsel')
-    body = page_hero('Financing', 'Construction financing, planned with the build.',
-                     f'The Cusano family also runs {lender}, a lending company that provides construction loans. Advisory clients can ask for an introduction.', 'Financing') + f'''
+    lic = esc(C.LENDER_LICENSE) if C.LENDER_LICENSE else ph('License type and number / NMLS ID, as confirmed by counsel')
+    body = page_hero('Financing', 'Construction loans through our family&rsquo;s lender.',
+                     f'The Cusano family also owns {lender}, a separate lending company that provides construction loans. Clients can ask for an introduction. Financing is not part of our advisory services.', 'Financing') + f'''
 <section class="section rv" aria-labelledby="why-h"><div class="wrap split rev">
   <div>
     {eyebrow('Why it helps')}
-    <h2 id="why-h">When the money and the build are planned together, draws match real progress.</h2>
-    <p class="lede" style="margin-top:24px">Don can review your scope, budget and schedule before you apply, so the loan is sized for the job you&rsquo;re actually building.</p>
-    <ul class="checks"><li>{CHECK}<span>Budget and scope review before you apply</span></li><li>{CHECK}<span>Draw schedules that follow the work</span></li><li>{CHECK}<span>One conversation about cost, schedule and funding</span></li><li>{CHECK}<span>Loans are subject to the lender&rsquo;s own approval</span></li></ul>
+    <h2 id="why-h">A sound budget makes every financing conversation easier.</h2>
+    <p class="lede" style="margin-top:24px">As part of your advisory work, Don can review your scope, budget and schedule so you know what you&rsquo;re building and what it should cost before you talk to any lender.</p>
+    <ul class="checks"><li>{CHECK}<span>Budget and scope review is advisory work, billed as usual</span></li><li>{CHECK}<span>With your permission, Don can share your budget and schedule with the lender</span></li><li>{CHECK}<span>Rates and terms are discussed only with the lender</span></li><li>{CHECK}<span>Loans are subject to the lender&rsquo;s own approval</span></li></ul>
   </div>
-  <div class="policy rv-i" style="align-self:start">{icon('bank')}<div><h3 class="serif-h3" style="margin-bottom:8px">Your choice, always</h3><p class="muted">Using our affiliated lender is never a condition of working with Don. You&rsquo;re free to finance with any lender you choose, and the advisory business is not paid for introductions.</p></div></div>
+  <div class="policy rv-i" style="align-self:start">{icon('bank')}<div><h3 class="serif-h3" style="margin-bottom:8px">Your choice, always</h3><p class="muted">Using our affiliated lender is never a condition of working with Don. You&rsquo;re free to finance with any lender you choose. Cusano Building Advisory receives no referral fee; because the lender is family-owned, the family may benefit if you choose it.</p></div></div>
 </div></section>
 <section class="section stone rv" aria-labelledby="disc-h"><div class="wrap">
   <div class="head single"><div>{eyebrow('Disclosure')}<h2 id="disc-h">Affiliated business disclosure</h2></div></div>
   <div class="disclosure"><p>{esc(C.NAME)} and {lender} are under common family ownership. {lender} is a separate company and makes its own lending decisions. {lic}. This page is not an offer or commitment to lend. Loan terms, rates and availability are set by the lender and depend on underwriting and approval. You are not required to use {lender} or any company we introduce as a condition of our advisory services.</p></div>
 </div></section>
-''' + cta_band('Planning a build and the financing?', 'Start with a 15-minute fit call. Tell us about the project and we&rsquo;ll explain how advisory and financing can work together.')
+''' + cta_band('Planning a build?', 'Start with a 15-minute fit call about the project. If you&rsquo;d like an introduction to the lender, just ask.')
     return head('Construction Financing | Cusano Building Advisory', 'Construction loans through our affiliated family lending company, planned alongside your build. Never required to use our advisory services.',
                 'financing.html', [ORG, breadcrumb('Financing', 'financing.html')]) + header('financing.html') + body + footer()
 
@@ -478,21 +484,21 @@ def about():
     csl = f'MA CSL #{esc(C.CSL)}' if C.CSL else ph('MA CSL number, if current')
     hic = f'MA HIC #{esc(C.HIC)}' if C.HIC else ph('MA HIC number, if current')
     trades = ''.join(f'<li>{t}</li>' for t in C.TRADES)
-    body = page_hero('About Don', 'Started with a trowel. Built everything since.',
+    body = page_hero('About Don', 'Started with a trowel. Forty years running jobs since.',
                      f'{C.PERSON} has worked in construction for more than forty years: first as a plasterer, then as a general contractor running every trade on the job.', 'About') + f'''
 <section class="section rv" aria-labelledby="story-h"><div class="wrap split">
   <figure class="portrait rv-i"><div class="pp"><img src="assets/brand/cusano-mark.svg" alt="" width="104" height="104"><span>Founder</span><strong>{C.PERSON}</strong></div><figcaption>{ph('Photo of Don')} to replace this panel before launch.</figcaption></figure>
   <div>
     {eyebrow('The story')}
     <h2 id="story-h">A plasterer&rsquo;s eye for what&rsquo;s underneath.</h2>
-    <p class="lede" style="margin-top:24px">Plaster is the last trade on the wall, so plasterers see every shortcut the trades before them took. Don learned early that a finished room is only as good as what&rsquo;s behind it.</p>
-    <p>From there he became a general contractor and spent more than four decades running projects: hiring and managing subs, pulling permits in town after town, estimating jobs and solving the problems that show up halfway through every build. He has handled the carpentry, electrical, plumbing and landscape sides of the work, and he has years of experience estimating construction costs.</p>
+    <p class="lede" style="margin-top:24px">Plaster goes on last, so a plasterer sees the work of every trade that came before. That is where Don started.</p>
+    <p>From there he became a general contractor and spent more than four decades running projects: hiring and managing subs, working with town building departments and solving the problems that show up halfway through a build. He knows the carpentry, electrical, plumbing and landscape sides of the work and how they fit together.</p>
     <p>{esc(C.NAME)} puts all of that on your side of the table. Don doesn&rsquo;t bid on the projects he advises on, so his answers are about what&rsquo;s right for your build.</p>
-    <ul class="creds"><li><strong class="num">{C.YEARS} years</strong>as a general contractor</li><li><strong>Started in plastering</strong>Finish work, lath and plaster, drywall</li><li><strong>Licences</strong>{csl} · {hic}</li><li><strong>Based in</strong>{BASE_HTML}</li></ul>
+    <ul class="creds"><li><strong class="num">{C.YEARS} years</strong>as a general contractor</li><li><strong>Where it began</strong>Plastering</li><li><strong>Licenses</strong>{csl} · {hic}</li><li><strong>Based in</strong>{BASE_HTML}</li></ul>
   </div>
 </div></section>
 <section class="section dark rv" aria-labelledby="trades-h"><div class="wrap split rev">
-  <div>{eyebrow('What he knows')}<h2 id="trades-h">Every trade on the job, and how they fit together.</h2>
+  <div>{eyebrow('What he knows')}<h2 id="trades-h">The trades on the job, and how they fit together.</h2>
   <p class="lede" style="margin-top:24px">Most experts know one system. A general contractor has to know the order everything goes in, where the trades collide and what each one needs from the others.</p>
   <ul class="trades">{trades}</ul></div>
   <div><blockquote class="quote">&ldquo;{ph('A line from Don in his own words')}&rdquo;</blockquote><p class="quote-by">{C.PERSON}</p></div>
@@ -503,7 +509,7 @@ def about():
   <div class="trio"><div class="rv-i"><span class="k">01</span><h3>Plain talk</h3><p>No jargon and no selling. If something is a bad idea, he&rsquo;ll tell you and explain why.</p></div><div class="rv-i" style="--i:1"><span class="k">02</span><h3>Your side only</h3><p>He doesn&rsquo;t bid on the jobs he advises on, and any relationship with a trade partner is disclosed before you hire them.</p></div><div class="rv-i" style="--i:2"><span class="k">03</span><h3>Knows the limits</h3><p>When a project needs a stamped drawing, an engineer or an attorney, he&rsquo;ll say so and help you find one.</p></div></div>
 </div></section>
 ''' + cta_band()
-    person = {"@context": "https://schema.org", "@type": "Person", "name": C.PERSON, "jobTitle": "Founder and lead advisor", "worksFor": {"@id": U + "/#business"},
+    person = {"@context": "https://schema.org", "@type": "Person", "name": C.PERSON, "jobTitle": "Founder", "worksFor": {"@id": U + "/#business"},
               "knowsAbout": C.TRADES}
     return head('About Don Cusano | Cusano Building Advisory', 'Don Cusano started as a plasterer and spent 40+ years as a general contractor. Now his experience is on your side of the table.',
                 'about.html', [ORG, person, breadcrumb('About Don', 'about.html')]) + header('about.html') + body + footer()
@@ -553,13 +559,13 @@ def contact():
         <div class="field full"><fieldset><legend>You are a&hellip;</legend><div class="chips">{chips}</div></fieldset></div>
         <div class="field"><label for="f-town">Project town</label><input id="f-town" name="town" autocomplete="address-level2" placeholder="e.g. Westford"></div>
         <div class="field"><label for="f-stage">Stage</label><select id="f-stage" name="stage"><option value="">Choose one</option><option>Planning or design</option><option>Getting bids</option><option>Permitting</option><option>Under construction</option><option>Problem on a job</option><option>Buying a property</option></select></div>
-        <div class="field"><label for="f-type">Project type</label><select id="f-type" name="project_type"><option value="">Choose one</option><option>New home</option><option>Addition</option><option>Renovation</option><option>Kitchen or bath</option><option>Exterior or site work</option><option>Commercial or multi-family</option><option>Other</option></select></div>
-        <div class="field"><label for="f-interest">Interested in <span class="opt">(optional)</span></label><select id="f-interest" name="interest"><option value="">Not sure yet</option><option value="hourly">Hourly session ({money(C.RATE)}/hr)</option>{plan_opts}<option value="contractor">Contractor Advisory</option><option value="review">A fixed-fee review</option><option value="financing">Financing introduction</option></select></div>
+        <div class="field"><label for="f-type">Project type</label><select id="f-type" name="project_type"><option value="">Choose one</option><option>New home</option><option>Addition</option><option>Renovation</option><option>Kitchen or bath</option><option>Exterior or site work</option><option>Other</option></select></div>
+        <div class="field"><label for="f-interest">Interested in <span class="opt">(optional)</span></label><select id="f-interest" name="interest"><option value="">Not sure yet</option><option value="hourly">Hourly session ({money(C.RATE)}/hr)</option>{plan_opts}<option value="contractor">Contractor Advisory ($1,500/mo)</option><option value="review">A fixed-fee review</option><option value="financing">Financing introduction</option></select></div>
         <div class="field full"><label for="f-msg">What are you building, and where are you stuck?</label><textarea id="f-msg" name="message" required></textarea></div>
       </div>
       <button class="btn btn-p" type="submit">Request my fit call {ARROW}</button>
       <p class="form-status" role="status" aria-live="polite"></p>
-      <p class="form-note">By sending this you agree we can contact you about your enquiry. See our <a href="privacy.html">privacy policy</a>.</p>
+      <p class="form-note">By sending this you agree we can contact you about your inquiry. See our <a href="privacy.html">privacy policy</a>.</p>
     </form>
   </div>
   <aside>
@@ -584,24 +590,26 @@ def legal(kind):
         prose = f'''<p>Last updated {today}.</p>
 <p>{esc(C.NAME)} (&ldquo;we&rdquo;) respects your privacy. This policy explains what we collect through this website and how we use it.</p>
 <h2>What we collect</h2><ul><li>Details you send through the fit-call form: name, phone, email, project town, project details and anything else you choose to include.</li><li>Basic, aggregated usage data if we enable privacy-friendly analytics. We do not use advertising cookies.</li></ul>
-<h2>How we use it</h2><ul><li>To respond to your enquiry, schedule calls and provide the services you book.</li><li>To send invoices and engagement letters.</li><li>We do not sell your information. If you ask for a financing introduction, we share your contact details with our affiliated lender only with your permission.</li></ul>
-<h2>Where it is stored</h2><p>Form submissions are processed by our website host (Netlify) and delivered to our business email. Payment details are handled by our payment processor and never stored by us.</p>
-<h2>How long we keep it</h2><p>We keep enquiry and client records for as long as needed to provide services and meet legal and tax obligations, then delete them.</p>
+<h2>How we use it</h2><ul><li>To respond to your inquiry, schedule calls and provide the services you book.</li><li>To send invoices and engagement letters.</li><li>We do not sell your information. If you ask for a financing introduction, we share your contact details with our affiliated lender only with your permission.</li></ul>
+<h2>Where it is stored</h2><p>Form submissions are processed by our website host (Netlify) and delivered to our business email. Payment details are handled by our payment processor ({ph('Stripe or Square')}) and are never stored by us.</p>
+<h2>Texts and calls</h2><p>If you text or call us, we use your number only to communicate about your project. Reply STOP to any text to opt out.</p>
+<h2>How long we keep it</h2><p>We keep inquiry and client records for as long as needed to provide services and meet legal and tax obligations, then delete them.</p>
 <h2>Your choices</h2><p>You can ask us to see, correct or delete the information we hold about you by emailing <a href="mailto:{C.EMAIL}">{C.EMAIL}</a>.</p>
 <h2>Children</h2><p>This site is for adults planning construction projects and is not directed at children.</p>
 <h2>Changes</h2><p>We will post any changes to this policy on this page.</p>'''
     else:
         h1, path, title, desc = 'Terms of service', 'terms.html', 'Terms of Service | Cusano Building Advisory', 'Terms for using this website and booking advisory services with Cusano Building Advisory, including the limits of construction advice.'
-        prose = f'''<p>Last updated {today}. These terms cover use of this website and summarise how our advisory services work. Each engagement is also governed by a written engagement letter, which takes priority if the two differ.</p>
+        prose = f'''<p>Last updated {today}. These terms cover use of this website and summarize how our advisory services work. Each engagement is also governed by a written engagement letter, which takes priority if the two differ.</p>
 <h2>What we provide</h2><p>{esc(C.NAME)} provides construction advice, reviews and cost estimates based on {C.PERSON}&rsquo;s experience. Advice reflects the information you provide and the conditions observed at the time.</p>
-<h2>What we don&rsquo;t provide</h2><ul><li>We are not a building official, and our advice is not an inspection, permit approval or certification of code compliance. Your local building official has final authority.</li><li>We are not licensed architects, professional engineers, home inspectors or real estate appraisers. Where a project needs a stamped design, structural calculation, licensed inspection or appraisal, we will tell you and help you find the right professional.</li><li>Nothing we provide is legal, tax or financial advice.</li><li>We do not warrant work performed by contractors, subcontractors or suppliers, including those we introduce. You hire and pay them directly.</li></ul>
+<h2>What we don&rsquo;t provide</h2><ul><li>We are not a building official, and our advice is not an inspection, permit approval or certification of code compliance. Your local building official has final authority.</li><li>We are not licensed architects, professional engineers, home inspectors, electricians, plumbers or real estate appraisers. Where a project needs a stamped design, structural calculation, licensed inspection or appraisal, we will tell you and help you find the right professional.</li><li>Nothing we provide is legal, tax or financial advice.</li><li>We do not warrant work performed by contractors, subcontractors or suppliers, including those we introduce. You hire and pay them directly.</li></ul>
 <h2>Fit calls and fees</h2><p>The 15-minute fit call is free and does not include technical advice. All other services are paid in advance at the prices on our <a href="pricing.html">pricing page</a> unless your engagement letter says otherwise. Cancellation, rollover and travel terms are set out on the pricing page.</p>
-<h2>Referrals and affiliated companies</h2><p>If we have a financial relationship with a trade partner, we disclose it before you hire them. Our affiliated lender is a separate company; using it is never required.</p>
+<h2>Refunds</h2><p>If we cancel a session or cannot deliver a service you have paid for, the unused fee is refunded in full. Pack and monthly-plan terms are on the pricing page and in your engagement letter.</p>
+<h2>Referrals and affiliated companies</h2><p>If we would receive any referral fee or commission from a trade partner, we disclose it before you hire them. Our family-owned lender is a separate company; using it is never required.</p>
 <h2>Limitation of liability</h2><p>To the extent permitted by law, our total liability for any engagement is limited to the fees you paid for that engagement.</p>
 <h2>Website content</h2><p>Content on this site is general information, not advice for your specific project. Prices may change; the price confirmed when you book applies.</p>
 <h2>Governing law</h2><p>These terms are governed by the laws of the Commonwealth of Massachusetts.</p>
 <h2>Contact</h2><p><a href="mailto:{C.EMAIL}">{C.EMAIL}</a></p>'''
-    body = page_hero(h1, h1 + '.', 'Plain-English terms. Questions? Email us.') + f'<section class="section tight"><div class="wrap prose">{prose}</div></section>'
+    body = page_hero(h1, h1 + '.', 'In plain English. Questions? Email us.') + f'<section class="section tight"><div class="wrap prose">{prose}</div></section>'
     return head(title, desc, path, [breadcrumb(h1, path)]) + header('') + body + footer()
 
 
@@ -645,12 +653,12 @@ if __name__ == '__main__':
     open(os.path.join(OUT, 'robots.txt'), 'w').write(f'User-agent: *\nAllow: /\n\nUser-agent: GPTBot\nAllow: /\n\nUser-agent: ClaudeBot\nAllow: /\n\nUser-agent: PerplexityBot\nAllow: /\n\nUser-agent: Google-Extended\nAllow: /\n\nSitemap: {U}/sitemap.xml\n')
     svcs = '\n'.join(f'- {s["title"]}: {s["short"]} ({s["price"]})' for s in C.SERVICES)
     tiers = '\n'.join(f'- {t["name"]}: ${t["price"]:,}/month. {t["for"]}' for t in C.RETAINERS)
-    fixed = '\n'.join(f'- {n}: ${p}. {d}' for n, p, d, _ in C.FIXED)
+    fixed = '\n'.join(f'- {n}: {fee(p)}. {d}' for n, p, d, _ in C.FIXED)
     open(os.path.join(OUT, 'llms.txt'), 'w').write(f'''# {C.NAME}
 
 > Paid building advisory from {C.PERSON}, a general contractor with more than 40 years of experience who started as a plasterer. Serves homeowners, owner-builders and general contractors in {C.REGION}, with advice by phone and video anywhere.
 
-The first 15-minute fit call is free and is not a consultation. All advice is paid. Don does not bid on projects he advises on. He is not a building official, home inspector, architect, engineer or appraiser.
+The first 15-minute fit call is free and is not a consultation. All advice is paid. He is not a building official, home inspector, licensed electrician or plumber, architect, engineer or appraiser. Construction loans are offered by a separate family-owned lending company, not by the advisory business.
 
 ## Services
 {svcs}

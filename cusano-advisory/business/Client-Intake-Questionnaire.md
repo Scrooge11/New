@@ -23,7 +23,7 @@
 
 12. The three questions you most want answered
 13. Decisions you need to make in the next 30 days
-14. Anything that worries you about the project: budget, schedule, a contractor, a code issue, a neighbour, the town
+14. Anything that worries you about the project: budget, schedule, a contractor, a code issue, a neighbor, the town
 15. Interested in: one-off session / hour pack / monthly plan / fixed-fee review / financing introduction
 
 ## Documents to attach

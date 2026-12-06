@@ -16,6 +16,9 @@ Prepared by Next Wave Digital Consulting, December 2026. `python3 tools/launch_c
 | D8 | **Lender details** | Give the lender's legal name and licence or NMLS status, and have counsel approve the disclosure wording | Residential consumer construction loans need a MA mortgage lender licence. Business-purpose loans generally don't. Construction-to-permanent loans can bring in RESPA affiliated-business disclosure. |
 | D9 | **Base town and site-visit radius** | Don's home base; 30 miles included | Drives travel fees and the contact-page map |
 | D10 | **Hours and phone** | A dedicated business number (Google Voice or similar) | Keeps family and client calls separate |
+| D11 | **Service levels** | Confirm the reply times the site promises: fit-call requests within one business day; Advisor on Call within two business days; Build Partner within one; Owner's Advisor same business day. Short written notes after each session, included in the price. | Published promises have to be kept (93A) |
+| D12 | **Commercial work** | Residential only at launch (the form no longer offers "commercial") | Keeps the offer focused; add it later if Don wants it |
+| D13 | **Buyer walk-through** | Keep it only as framed: for buyers who already have an inspection report, pricing their planned renovations, not judging the house's condition | Paid condition reporting on a 1–4 family home in a sale is licensed home inspection (M.G.L. c.112 §§221–222) |
 
 ## 2. Owner to supply
 
@@ -42,7 +45,7 @@ Prepared by Next Wave Digital Consulting, December 2026. `python3 tools/launch_c
 ## 4. Business set-up (recommended, outside NWDC's scope)
 
 - [ ] Form an LLC (MA Secretary of the Commonwealth) and get an EIN. Open a business bank account.
-- [ ] **Professional liability (errors and omissions) insurance** for advisory work, plus general liability for site visits. This is the most important protection for a paid advisor.
+- [ ] **Professional liability (errors and omissions) insurance** for advisory work, plus general liability for site visits. This is the most important protection for a paid advisor. Once it is in place, add "Insured for professional liability" to the About page.
 - [ ] A Massachusetts attorney reviews `Engagement-Letter-Template.md`, the financing page and the disclaimers.
 - [ ] An accountant sets up invoicing, sales-tax status (advisory services are generally not taxable in MA; confirm) and quarterly estimates.
 

@@ -19,7 +19,7 @@ Researched December 2026 from published price pages and cost guides, read throug
 ## Monthly plans
 
 - Residential owner's reps charge 1–5% of construction cost, or a flat **$3,000–$8,000 a month** for defined scopes (Hearthstone Design Build; Hamptons LDC).
-- Contractor coaching programmes run **$997–$2,999 a month** (Breakthrough Academy; The Contractor Fight).
+- Contractor coaching programs run **$997–$2,999 a month** (Breakthrough Academy; The Contractor Fight).
 - **Build Partner at $2,250/month** on a 10-month, $800k build comes to about $22.5k, or roughly 2.8% of cost. That sits inside the owner's-rep band and is the plan most clients should choose.
 - **Owner's Advisor at $4,000** sits at the low end of the residential owner's-rep monthly range.
 - **Advisor on Call at $1,000** and **Contractor Advisory at $1,500** sit at the low end of contractor coaching.
@@ -27,7 +27,7 @@ Researched December 2026 from published price pages and cost guides, read throug
 ## Fixed fees
 
 - Online plan reviews cost $99–$400, and attorney contract reviews $300–$650. **Plan & Bid Review at $750** is about three hours of Don's time and covers bids as well.
-- Massachusetts home inspections run $500–$650, so the **Feasibility Walk-Through at $550** sits beside them. It must never be called an inspection.
+- Massachusetts home inspections run $500–$650, so the **Renovation Planning Walk-Through at $550** sits beside them. It is for buyers who already have an inspection report and prices the renovations they plan. It must not assess the condition of the house (that is licensed home inspection, M.G.L. c.112 §§221–222).
 - A Massachusetts engineer's site consult is $350, and the general range is $250–$400. The **Site Visit at $450** reflects 40 years of experience and includes written notes.
 - Contractors charge $150–$1,000 for a pre-construction planning consult. The **Kickoff at $1,500** is deeper: half a day plus a site visit.
 
