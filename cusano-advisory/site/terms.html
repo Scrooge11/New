@@ -24,6 +24,7 @@
 <link rel="manifest" href="site.webmanifest">
 <link rel="preload" href="assets/fonts/newsreader-display.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="assets/fonts/plex-sans-400.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="assets/fonts/plex-sans-600.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="css/styles.css">
 <script>document.documentElement.classList.add('js')</script>
 <script>
@@ -38,7 +39,7 @@ for(var k in s){if(s[k])document.documentElement.classList.add('a11y-'+k);}}catc
 <header class="site-header" id="top">
   <div class="utility"><div class="wrap">
     <p>Paid building advisory for homeowners, owner-builders and contractors <span class="sep">|</span> Massachusetts</p>
-    <p><span class="ph" data-ph="Confirm hours">Mon to Fri, 8am to 5pm</span> <span class="sep">|</span> <span class="ph" data-ph="Phone number">[Phone number]</span></p>
+    <p><span class="ph" data-ph="Confirm hours">[Mon to Fri, 8am to 5pm, to confirm]</span> <span class="sep">|</span> <span class="ph" data-ph="Phone number">[Phone number]</span></p>
   </div></div>
   <div class="wrap nav-bar">
     <a class="brand" href="index.html" aria-label="Cusano Building Advisory, home">
@@ -46,16 +47,16 @@ for(var k in s){if(s[k])document.documentElement.classList.add('a11y-'+k);}}catc
       <img class="logo-compact" src="assets/brand/cusano-wordmark.svg" alt="Cusano Building Advisory" width="126" height="30">
     </a>
     <nav class="primary-nav" id="primary-nav" aria-label="Main">
-      <ul><li><a href="services.html">Services</a></li><li><a href="pricing.html">Pricing</a></li><li><a href="financing.html">Financing</a></li><li><a href="about.html">About Don</a></li><li><a href="faq.html">FAQ</a></li></ul>
+      <ul><li><a href="services.html">Services</a></li><li><a href="pricing.html">Pricing</a></li><li><a href="financing.html">Financing</a></li><li><a href="about.html">About Don</a></li><li><a href="faq.html">FAQ</a></li><li class="nav-cta-item"><a class="btn btn-p" href="contact.html">Book a free fit call</a></li></ul>
     </nav>
-    <a class="btn btn-p header-cta" href="contact.html"><span class="cta-long">Book a fit call</span><span class="cta-short" aria-hidden="true">Book a call</span></a>
+    <a class="btn btn-p header-cta" href="contact.html"><span class="cta-long">Book a fit call</span><span class="cta-short">Book a call</span></a>
     <button class="nav-toggle" type="button" aria-expanded="false" aria-controls="primary-nav" aria-label="Menu"><svg class="i-open" viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg><svg class="i-close" viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button>
   </div>
 </header>
 <main id="main">
 <section class="page-hero rv"><div class="wrap">
   <nav class="crumbs" aria-label="Breadcrumb"><ol><li><a href="index.html">Home</a></li><li aria-current="page">Terms of service</li></ol></nav>
-  <h1>Terms of service.</h1>
+  <p class="eyebrow"><span class="dim" aria-hidden="true"></span>Legal</p><h1>Terms of service.</h1>
   <p class="lede">In plain English. Questions? Email us.</p>
 </div></section>
 <section class="section tight"><div class="wrap prose"><p>Last updated December 2026. These terms cover use of this website and summarize how our advisory services work. Each engagement is also governed by a written engagement letter, which takes priority if the two differ.</p>
@@ -93,9 +94,9 @@ for(var k in s){if(s[k])document.documentElement.classList.add('a11y-'+k);}}catc
       <div>
         <p class="foot-h">Contact</p>
         <ul>
-          <li><a href="mailto:hello@cusanobuildingadvisory.com">hello@<wbr>cusanobuildingadvisory.com</a></li>
+          <li><a class="inline" href="mailto:hello@cusanobuildingadvisory.com">hello@<wbr>cusanobuildingadvisory<wbr>.com</a></li>
           <li><span class="ph" data-ph="Phone number">[Phone number]</span></li>
-          <li><a href="https://www.google.com/maps/search/?api=1&query=Massachusetts" target="_blank" rel="noopener">Based in <span class="ph" data-ph="Base town">[Base town]</span>, MA</a></li>
+          <li><a class="inline" href="https://www.google.com/maps/search/?api=1&query=Massachusetts" target="_blank" rel="noopener">Based in <span class="ph" data-ph="Base town">[Base town]</span>, MA</a></li>
         </ul>
       </div>
     </div>

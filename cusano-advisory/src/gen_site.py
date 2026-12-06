@@ -32,7 +32,7 @@ def money(n):
 PHONE_HTML = f'<a href="tel:{C.PHONE_E164}">{C.PHONE}</a>' if C.PHONE else ph('Phone number')
 PHONE_TXT = C.PHONE or None
 BASE_HTML = esc(C.BASE_TOWN) + ', MA' if C.BASE_TOWN else ph('Base town') + ', MA'
-HOURS_HTML = esc(C.HOURS) if C.HOURS_CONFIRMED else f'<span class="ph" data-ph="Confirm hours">{esc(C.HOURS)}</span>'
+HOURS_HTML = esc(C.HOURS) if C.HOURS_CONFIRMED else f'<span class="ph" data-ph="Confirm hours">[{esc(C.HOURS)}, to confirm]</span>'
 MAPS_Q = (C.BASE_TOWN + ', Massachusetts') if C.BASE_TOWN else 'Massachusetts'
 MAPS_URL = 'https://www.google.com/maps/search/?api=1&query=' + MAPS_Q.replace(' ', '+').replace(',', '%2C')
 
@@ -127,6 +127,7 @@ def head(title, desc, path, lds=(), preload_hero=False):
 <link rel="manifest" href="site.webmanifest">
 <link rel="preload" href="assets/fonts/newsreader-display.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="assets/fonts/plex-sans-400.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="assets/fonts/plex-sans-600.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="css/styles.css">
 <script>document.documentElement.classList.add('js')</script>
 {A11Y_BOOT}
@@ -142,6 +143,7 @@ def header(active):
     cur = ' aria-current="page"'
     links = ''.join(f'<li><a href="{h}"{cur if h == active else ""}>{t}</a></li>' for h, t in NAV)
     phone_item = f'<li class="nav-phone-item"><a class="nav-phone" href="tel:{C.PHONE_E164}">Call {C.PHONE}</a></li>' if C.PHONE else ''
+    phone_item += '<li class="nav-cta-item"><a class="btn btn-p" href="contact.html">Book a free fit call</a></li>'
     return f'''<header class="site-header" id="top">
   <div class="utility"><div class="wrap">
     <p>Paid building advisory for homeowners, owner-builders and contractors <span class="sep">|</span> {esc(C.REGION)}</p>
@@ -155,7 +157,7 @@ def header(active):
     <nav class="primary-nav" id="primary-nav" aria-label="Main">
       <ul>{links}{phone_item}</ul>
     </nav>
-    <a class="btn btn-p header-cta" href="contact.html"><span class="cta-long">Book a fit call</span><span class="cta-short" aria-hidden="true">Book a call</span></a>
+    <a class="btn btn-p header-cta" href="contact.html"><span class="cta-long">Book a fit call</span><span class="cta-short">Book a call</span></a>
     <button class="nav-toggle" type="button" aria-expanded="false" aria-controls="primary-nav" aria-label="Menu">{icon('menu', 'i-open')}{icon('close', 'i-close')}</button>
   </div>
 </header>
@@ -191,9 +193,9 @@ def footer():
       <div>
         <p class="foot-h">Contact</p>
         <ul>
-          <li><a href="mailto:{C.EMAIL}">{C.EMAIL.replace("@", "@<wbr>")}</a></li>
+          <li><a class="inline" href="mailto:{C.EMAIL}">{C.EMAIL.replace("@", "@<wbr>").replace(".com", "<wbr>.com")}</a></li>
           <li>{PHONE_HTML}</li>
-          <li><a href="{MAPS_URL}" target="_blank" rel="noopener">Based in {BASE_HTML}</a></li>
+          <li><a class="inline" href="{MAPS_URL}" target="_blank" rel="noopener">Based in {BASE_HTML}</a></li>
         </ul>
       </div>
     </div>
@@ -227,7 +229,7 @@ def page_hero(crumb, h1, lede, eyebrow_txt=None):
 '''
 
 
-def cta_band(title='Start with a 15-minute fit call.', text='Tell us what you&rsquo;re building. If Don is the right person, you&rsquo;ll book a paid session or a monthly plan. If he isn&rsquo;t, he&rsquo;ll say so.'):
+def cta_band(title='Start with a 15&#8209;minute fit&nbsp;call.', text='Tell us what you&rsquo;re building. If Don is the right person, you&rsquo;ll book a paid session or a monthly plan. If he isn&rsquo;t, he&rsquo;ll say so.'):
     return f'''<section class="cta-band rv" aria-labelledby="cta-h"><div class="grid-lines" aria-hidden="true"></div><div class="wrap">
   <div><h2 id="cta-h">{title}</h2><p>{text}</p></div>
   <div class="cta-row"><a class="btn btn-p" href="contact.html">Book a fit call {ARROW}</a><a class="btn btn-s" href="pricing.html">See pricing</a></div>
@@ -280,7 +282,7 @@ def cross_section():
         return (f'<g class="callout" style="--d:{delay:.2f}s"><path class="lead" pathLength="1" style="--d:{delay:.2f}s" d="{path}"/>'
                 f'<circle class="dot" cx="{x}" cy="{y}" r="3.5"/>'
                 f'<text class="lbl" x="{tx}" y="{ty}" text-anchor="{anchor}"><tspan class="lbl-n">{n}</tspan><tspan class="lbl-t" dx="8">{label}</tspan></text></g>')
-    g.append(callout('01', 'Site &amp; landscape', 70, 336, -80, 300, 'start', 1.7, 'M70 336L52 306H-80'))
+    g.append(callout('01', 'Site &amp; landscape', 70, 336, -80, 284, 'start', 1.7, 'M70 336L46 292H-80'))
     g.append(callout('02', 'Foundation', 440, 478, 680, 508, 'end', 1.78, 'M440 478L466 500H680'))
     g.append(callout('03', 'Framing', 216, 152, -80, 132, 'start', 1.86, 'M216 152L196 140H-80'))
     g.append(callout('04', 'Plaster &amp; finish', 167, 280, -80, 236, 'start', 1.94, 'M167 280L118 244H-80'))
@@ -321,7 +323,7 @@ def index():
     steps = ''.join(f'<li class="rv-i" style="--i:{i}"><span class="n">{i + 1}</span><h3>{t}</h3><p>{d}</p>{"<span class=free>Free · 15 minutes</span>" if free else ""}</li>' for i, (t, d, free) in enumerate(C.STEPS))
     body = f'''<section class="hero"><div class="wrap hero-grid">
   <div class="hero-copy">
-    {eyebrow('Building advisory · ' + esc(C.REGION))}
+    {eyebrow('Building advisory<span class="eb-long"> · ' + esc(C.REGION) + '</span>')}
     <h1>Forty years of building, on call for your project.</h1>
     <p class="lede">{C.PERSON} has run job sites for more than four decades, from plaster and framing to electrical, plumbing and landscape. Book his time by the hour, or keep him in your corner for the whole build.</p>
     <div class="cta-row"><a class="btn btn-p" href="contact.html">Book a fit call {ARROW}</a><a class="btn btn-s" href="pricing.html">See pricing</a></div>
@@ -389,7 +391,7 @@ def services():
     blocks = []
     for s in C.SERVICES:
         pts = ''.join(f'<li>{CHECK}<span>{esc(p)}</span></li>' for p in s['points'])
-        more = f'<a class="text-link" href="{s["link"]}">Financing details {ARROW}</a>' if s.get('link') else f'<a class="text-link" href="pricing.html">Pricing {ARROW}</a>'
+        more = f'<a class="text-link" href="{s["link"]}">About the lender {ARROW}</a>' if s.get('link') else f'<a class="text-link" href="{s["more"][1]}">{s["more"][0]} {ARROW}</a>'
         blocks.append(f'''<article class="svc-detail rv" id="{s["slug"]}"><div>{icon(s["icon"], "ic", 44)}<h2>{esc(s["title"])}</h2><p class="from">{esc(s["price"])}</p></div>
 <div><p class="lede">{esc(s["short"])}</p><p>{esc(s["body"])}</p><ul class="checks">{pts}</ul>{more}</div></article>''')
     contractor = f'''<section class="section stone rv" aria-labelledby="gc-h"><div class="wrap split rev">
@@ -431,7 +433,7 @@ def pricing():
     {eyebrow('By the hour')}
     <h2 id="hourly-h">For a question, a decision or a second opinion.</h2>
     <p class="lede" style="margin-top:24px">Phone, video, document review or time on site. Send drawings, bids and photos ahead and the first 15 minutes of review is included in your first session.</p>
-    <ul class="checks" style="margin-top:32px"><li>{CHECK}<span>Prepay online when you book</span></li><li>{CHECK}<span>Written notes after every session</span></li><li>{CHECK}<span>Packs bring the rate down to $215</span></li><li>{CHECK}<span>Pack hours valid for 12 months</span></li></ul>
+    <ul class="checks" style="margin-top:32px"><li>{CHECK}<span>Prepay online when you book</span></li><li>{CHECK}<span>Short written notes after each session</span></li><li>{CHECK}<span>Packs bring the rate down to $215</span></li><li>{CHECK}<span>Pack hours valid for 12 months</span></li></ul>
   </div>
 </div></section>
 
@@ -439,7 +441,7 @@ def pricing():
   <div class="head"><div>{eyebrow('Monthly advisory')}<h2 id="plans-h">Keep Don in your corner for the whole build.</h2></div>
   <p class="lede">Set hours each month, site visits and fast replies. On a 10-month, $800k build, Build Partner comes to about $22,500, under 3% of construction cost.</p></div>
   <div class="tiers">{tier_cards()}</div>
-  <p class="small muted" style="margin-top:24px" id="contractors"><strong>{esc(C.CONTRACTOR_PLAN[0])}</strong>, {money(C.CONTRACTOR_PLAN[1])} a month, month to month with 30 days&rsquo; notice: {esc(C.CONTRACTOR_PLAN[2])}</p>
+  <div class="wide-card rv-i" id="contractors"><div><h3>{esc(C.CONTRACTOR_PLAN[0])}</h3><p>{esc(C.CONTRACTOR_PLAN[2])} Month to month, 30 days&rsquo; notice.</p></div><p class="amt num">{money(C.CONTRACTOR_PLAN[1])}<small>/ month</small></p><a class="btn btn-s" href="contact.html?plan=contractor">Start with a fit call</a></div>
 </div></section>
 
 <section class="section rv" aria-labelledby="fixed-h"><div class="wrap">
@@ -485,7 +487,7 @@ def about():
     hic = f'MA HIC #{esc(C.HIC)}' if C.HIC else ph('MA HIC number, if current')
     trades = ''.join(f'<li>{t}</li>' for t in C.TRADES)
     body = page_hero('About Don', 'Started with a trowel. Forty years running jobs since.',
-                     f'{C.PERSON} has worked in construction for more than forty years: first as a plasterer, then as a general contractor running every trade on the job.', 'About') + f'''
+                     f'{C.PERSON} has worked in construction for more than forty years: first as a plasterer, then as a general contractor coordinating the trades on the job.', 'About') + f'''
 <section class="section rv" aria-labelledby="story-h"><div class="wrap split">
   <figure class="portrait rv-i"><div class="pp"><img src="assets/brand/cusano-mark.svg" alt="" width="104" height="104"><span>Founder</span><strong>{C.PERSON}</strong></div><figcaption>{ph('Photo of Don')} to replace this panel before launch.</figcaption></figure>
   <div>
@@ -524,7 +526,7 @@ def faq():
         qa += [{"@type": "Question", "name": q, "acceptedAnswer": {"@type": "Answer", "text": a}} for q, a in items]
     ld = {"@context": "https://schema.org", "@type": "FAQPage", "mainEntity": qa}
     body = page_hero('FAQ', 'Questions, answered plainly.', 'How the fit call works, what Don does and doesn&rsquo;t do, and how billing works. Anything else, ask on your fit call.', 'FAQ') + \
-        f'<section class="section"><div class="wrap" style="max-width:880px">{"".join(groups)}</div></section>' + cta_band()
+        f'<section class="section"><div class="wrap"><div class="narrow">{"".join(groups)}</div></div></section>' + cta_band()
     return head('FAQ | Cusano Building Advisory', 'How the free fit call works, why consultations are paid, what Don does and does not do, billing, travel and financing.',
                 'faq.html', [ORG, ld, breadcrumb('FAQ', 'faq.html')]) + header('faq.html') + body + footer()
 
@@ -543,7 +545,7 @@ def contact():
     roles = ['Homeowner', 'Owner-builder', 'General contractor', 'Developer / investor', 'Buyer']
     chips = ''.join(f'<label><input type="radio" name="role" value="{r}"{" required" if i == 0 else ""}><span>{r}</span></label>' for i, r in enumerate(roles))
     phone_line = f'<a class="contact-line" href="tel:{C.PHONE_E164}">{icon("phone")}{C.PHONE}</a>' if C.PHONE else f'<p class="contact-line">{icon("phone")}{ph("Phone number")}</p>'
-    body = page_hero('Book a fit call', 'Book a free 15-minute fit call.',
+    body = page_hero('Book a fit call', 'Book a free 15&#8209;minute fit&nbsp;call.',
                      'Tell us what you&rsquo;re building. Don will call to hear about the project and confirm he&rsquo;s the right person. It isn&rsquo;t a consultation: advice starts with your first paid session.', 'Contact') + f'''
 <section class="section"><div class="wrap contact-grid">
   <div class="form-card rv">
@@ -609,28 +611,28 @@ def legal(kind):
 <h2>Website content</h2><p>Content on this site is general information, not advice for your specific project. Prices may change; the price confirmed when you book applies.</p>
 <h2>Governing law</h2><p>These terms are governed by the laws of the Commonwealth of Massachusetts.</p>
 <h2>Contact</h2><p><a href="mailto:{C.EMAIL}">{C.EMAIL}</a></p>'''
-    body = page_hero(h1, h1 + '.', 'In plain English. Questions? Email us.') + f'<section class="section tight"><div class="wrap prose">{prose}</div></section>'
+    body = page_hero(h1, h1 + '.', 'In plain English. Questions? Email us.', 'Legal') + f'<section class="section tight"><div class="wrap prose">{prose}</div></section>'
     return head(title, desc, path, [breadcrumb(h1, path)]) + header('') + body + footer()
 
 
 def thanks():
-    body = f'''<section class="center-page"><div class="wrap" style="max-width:760px">
+    body = f'''<section class="center-page"><div class="wrap"><div class="narrow">
   {eyebrow('Request received')}
   <h1>Thanks. We&rsquo;ll be in touch within one business day.</h1>
   <p class="lede" style="margin-top:24px">We&rsquo;ll reply to set a time for your 15-minute fit call with Don. If anything is urgent, email <a href="mailto:{C.EMAIL}">{C.EMAIL}</a>.</p>
   <div class="cta-row"><a class="btn btn-p" href="pricing.html">Review pricing {ARROW}</a><a class="btn btn-s" href="index.html">Back to home</a></div>
-</div></section>'''
+</div></div></section>'''
     h = head('Thank You | Cusano Building Advisory', 'Your fit-call request has been received. We will reply within one business day.', 'thanks.html')
     return h.replace('content="index, follow, max-image-preview:large"', 'content="noindex, follow"') + header('') + body + footer()
 
 
 def notfound():
-    body = f'''<section class="center-page"><div class="wrap" style="max-width:760px">
+    body = f'''<section class="center-page"><div class="wrap"><div class="narrow">
   <p class="big num">404</p>
-  <h1>That page isn&rsquo;t on the plans.</h1>
+  <h1>That page isn&rsquo;t on the&nbsp;plans.</h1>
   <p class="lede" style="margin-top:24px">The page you were looking for has moved or never existed.</p>
   <div class="cta-row"><a class="btn btn-p" href="index.html">Go to home {ARROW}</a><a class="btn btn-s" href="contact.html">Book a fit call</a></div>
-</div></section>'''
+</div></div></section>'''
     h = head('Page Not Found | Cusano Building Advisory', 'The page you were looking for could not be found.', '404.html')
     return h.replace('content="index, follow, max-image-preview:large"', 'content="noindex, follow"') + header('') + body + footer()
 
