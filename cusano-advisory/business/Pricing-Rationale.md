@@ -24,6 +24,13 @@ Researched December 2026 from published price pages and cost guides, read throug
 - **Owner's Advisor at $4,000** sits at the low end of the residential owner's-rep monthly range.
 - **Advisor on Call at $1,000** and **Contractor Advisory at $1,500** sit at the low end of contractor coaching.
 
+## Builder plans (added after the owner's brief of December 2026)
+
+- **Contractor Advisory at $1,500/month** sits at the low end of contractor coaching ($997–$2,999).
+- **Growth Advisory at $3,000/month** sits mid-range for one-on-one business coaching ($500–$3,000) and contractor retainers ($1,500–$4,000). It is justified by a named result: Don helped J. Mosca Landscape & Design grow into a multi-million-dollar business. Use that result only once Joe has approved it.
+- **First Build Program at $4,500 per project** is about 18 hours of Don's time at $250. It covers deal review, permits, subs, schedule, three visits and 60 days of calls. It is a small cost next to the margin on a first spec house, and it feeds the family lender.
+- **Basement & Remodel Plan at $950** is a two-hour visit plus a written plan, about four hours at $250. It is the homeowner front door, priced between the $450 site visit and the $1,500 kickoff.
+
 ## Fixed fees
 
 - Online plan reviews cost $99–$400, and attorney contract reviews $300–$650. **Plan & Bid Review at $750** is about three hours of Don's time and covers bids as well.

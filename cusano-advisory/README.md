@@ -21,14 +21,15 @@ netlify.toml Headers, caching, redirects (base directory: cusano-advisory)
 
 ## Pages
 
-Home · Services · Pricing · Financing · About Don · FAQ · Book a fit call · Privacy · Terms · Thanks · 404
+Home · Homeowners (basements & remodels) · Builders (advice, growth, financing) · Financing · Pricing · About · FAQ · Book a fit call · Privacy · Terms · Thanks · 404
 
 ## Brand
 
 - **Type:** Newsreader (display, variable 400–700) and IBM Plex Sans (400/600). Both are self-hosted under SIL OFL 1.1, with the licences in `site/assets/fonts/`.
 - **Colour:** Ink #1B2226 · Plaster #F6F2EB · Stone #ECE5D9 · Brass #A9772E (accent lines) · Oxide #8E3B26 (buttons only).
 - **Device:** the architect's dimension line, a fine rule with 45° ticks at each end, used under the wordmark and in every section label.
-- **Signature:** the home page drawing of a house in section, with each trade labelled. It draws itself once on load. Reduced-motion and no-JS visitors see the finished drawing.
+- **Signatures:** a drawing of a house in section with each trade labelled, which draws itself once; and a service-area map of Waltham, Belmont, Westford and 21 surrounding towns, whose roads draw in. Reduced-motion and no-JS visitors see both finished.
+- **Photography:** AI-generated ambiance only, logged in `site/assets/img/IMAGE-LICENCE.md`. Replace it with real project photos when available.
 
 ## Not deployed
 

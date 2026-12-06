@@ -25,7 +25,8 @@ confirm = [
     (C.BASE_TOWN, 'Base town for site-visit radius and map (content.BASE_TOWN)'),
     (C.HOURS_CONFIRMED, 'Office hours confirmed by Don (content.HOURS_CONFIRMED)'),
     (C.LENDER_NAME, "Affiliated lender's legal name (content.LENDER_NAME)"),
-    (C.LENDER_LICENSE, 'Lender licence / NMLS wording approved by counsel (content.LENDER_LICENSE)'),
+    (C.LENDER_LICENSE, 'Lender business-purpose / license wording approved by counsel (content.LENDER_LICENSE)'),
+    (C.MOSCA_APPROVED, 'Joe Mosca approves being named, and the multi-million-dollar wording (content.MOSCA_APPROVED)'),
 ]
 for val, label in confirm:
     if not val:
@@ -33,7 +34,9 @@ for val, label in confirm:
 
 manual = [
     'Domain cusanobuildingadvisory.com registered and pointed at the host; hello@ mailbox working',
-    'Real photo of Don replaces the portrait panels (home + about)',
+    'Real photo of Don replaces the portrait panel (about page)',
+    'AI ambiance photos reviewed; swap in real project photos where Don has them (site/assets/img/IMAGE-LICENCE.md)',
+    'Lender confirms it makes business-purpose loans only, or holds the licenses for consumer loans',
     'A line from Don in his own words (about page quote)',
     'CSL / HIC numbers shown only if current; removed from the page if not held',
     'Don confirms: no referral fees from trade partners, OR the disclosure wording is changed',

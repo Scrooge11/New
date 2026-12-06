@@ -18,6 +18,9 @@ Prepared by Next Wave Digital Consulting, December 2026. `python3 tools/launch_c
 | D10 | **Hours and phone** | A dedicated business number (Google Voice or similar) | Keeps family and client calls separate |
 | D11 | **Service levels** | Confirm the reply times the site promises: fit-call requests within one business day; Advisor on Call within two business days; Build Partner within one; Owner's Advisor same business day. Short written notes after each session, included in the price. | Published promises have to be kept (93A) |
 | D12 | **Commercial work** | Residential only at launch (the form no longer offers "commercial") | Keeps the offer focused; add it later if Don wants it |
+| D14 | **J. Mosca story** | Ask Joe Mosca to approve being named and to supply one sentence in his own words. Confirm "multi-million-dollar" is how he'd describe it. | The site names a real person and business. It needs his permission, and the claim has to be his. |
+| D15 | **Lending scope** | State on the site that loans are business-purpose only (builders and investors), unless the lender holds Massachusetts consumer licenses | Consumer construction loans for owner-occupied homes need a MA mortgage lender license and NMLS ID in the ads. The site currently says "builders and investors". |
+| D16 | **Photography** | Replace the AI ambiance photos with real photos of projects Don has advised on, with owners' permission | The current images are AI-generated stand-ins, logged in `site/assets/img/IMAGE-LICENCE.md`, and never captioned as his work |
 | D13 | **Buyer walk-through** | Keep it only as framed: for buyers who already have an inspection report, pricing their planned renovations, not judging the house's condition | Paid condition reporting on a 1–4 family home in a sale is licensed home inspection (M.G.L. c.112 §§221–222) |
 
 ## 2. Owner to supply
@@ -25,7 +28,9 @@ Prepared by Next Wave Digital Consulting, December 2026. `python3 tools/launch_c
 - [ ] Phone number for the site
 - [ ] Base town
 - [ ] Confirmed office hours (the site currently says Mon to Fri, 8am to 5pm)
-- [ ] **Professional photo of Don**, ideally on a job site in natural light, plus 2–3 detail shots (hands, tools, plans). Replaces the dark "Founder" panels on Home and About.
+- [ ] **Professional photo of Don**, ideally on a job site in natural light, plus 2–3 detail shots (hands, tools, plans). Replaces the dark "Founder" panel on the About page.
+- [ ] **Real project photos** (basements, remodels, multi-family) to replace the AI ambiance images
+- [ ] Joe Mosca's approval and quote
 - [ ] One or two sentences in Don's own words for the About page quote
 - [ ] MA CSL and HIC numbers, if current; otherwise those lines come off the site
 - [ ] Lender legal name and licence/NMLS wording
@@ -61,14 +66,15 @@ Prepared by Next Wave Digital Consulting, December 2026. `python3 tools/launch_c
 
 ## 6. Quality evidence for this build (NWDC standard)
 
-Lighthouse mobile scores and measurements were taken in this build session; they are not asserted.
+These were measured in the build session, not asserted. Lighthouse ran in mobile mode, 3 runs per page, through a gzip server that matches how Netlify serves the site.
 
 | Check | Result |
 |---|---|
-| Lighthouse, mobile (home, pricing, contact, about, services; 2 runs each) | Performance 100 · Accessibility 100 · Best practices 100 · SEO 100 |
-| Lighthouse, financing and FAQ | 100 · 100 · 100 · 100 |
-| Largest Contentful Paint (time until the main content shows) | about 1.1 s |
-| Cumulative Layout Shift (how much the page jumps while loading) | 0.000 |
-| axe accessibility, all 11 pages at 1280 and 390 px | 0 violations |
+| Lighthouse: home | Performance 99 · Accessibility 100 · Best practices 100 · SEO 100 · LCP 2.2 s · CLS 0.000 |
+| Lighthouse: homeowners, builders, financing | 100 · 100 · 100 · 100 · LCP 1.65 s |
+| Lighthouse: pricing, contact (2 runs) | 100 · 100 · 100 · 100 |
+| axe accessibility, all 12 pages at 1280, 390 and 320 px | 0 violations, no horizontal overflow |
 | NWDC `audit_runtime` at 320/360/390/768/1280 | PASS |
-| Page weight | about 150–165 KB per page; fonts 50 KB (3 files, self-hosted); no third-party requests |
+| Weight | Fonts 64 KB (4 files, self-hosted). Hero image 60 KB on phones and 128 KB on desktop. No third-party requests. |
+
+LCP (largest contentful paint) is when the main content appears. CLS (cumulative layout shift) measures how much the page jumps while loading.

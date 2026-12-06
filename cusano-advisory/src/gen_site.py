@@ -63,6 +63,11 @@ def icon(name, cls='', w=24):
 
 
 ARROW = icon('arrow')
+HERO_PRELOAD = '<link rel="preload" as="image" type="image/webp" href="assets/img/hero.webp" imagesrcset="assets/img/hero-960.webp 960w, assets/img/hero.webp 1536w" imagesizes="(max-width: 760px) 62vw, 100vw" fetchpriority="high">\n'
+
+
+def img_preload(n):
+    return f'<link rel="preload" as="image" type="image/webp" href="assets/img/{n}.webp" imagesrcset="assets/img/{n}-640.webp 640w, assets/img/{n}.webp 1200w" imagesizes="(max-width: 900px) 100vw, 50vw">\n'
 CHECK = icon('check')
 
 
@@ -74,12 +79,12 @@ def eyebrow(text):
 ORG = {
     "@context": "https://schema.org", "@type": "ProfessionalService", "@id": U + "/#business",
     "name": C.NAME, "url": U + "/", "email": C.EMAIL,
-    "description": "Paid building advisory from Don Cusano, a general contractor with more than 40 years of experience: hourly advice, monthly advisory, town code and permit navigation, plan and bid review, and construction cost estimates.",
+    "description": "Paid building advice from Don Cusano, a general contractor with more than 40 years of experience west of Boston: basement and remodel advice for homeowners; project, growth and business advice for builders and contractors.",
     "logo": U + "/assets/brand/cusano-mark.png", "image": U + "/assets/og-image.png",
-    "areaServed": {"@type": "State", "name": "Massachusetts"},
+    "areaServed": [{"@type": "City", "name": t[0] + ", MA"} for t in C.TOWNS],
     "founder": {"@type": "Person", "name": C.PERSON, "jobTitle": "Founder"},
     "priceRange": "$$$",
-    "knowsAbout": ["General contracting", "Plastering", "Carpentry", "Electrical", "Plumbing", "Landscaping", "Massachusetts building code", "Construction cost estimating"],
+    "knowsAbout": ["General contracting", "Plastering", "Carpentry", "Electrical", "Plumbing", "Landscaping", "Snow plowing", "Basement finishing", "Remodeling", "Multi-family construction", "Construction business development"],
 }
 if C.PHONE_E164:
     ORG["telephone"] = C.PHONE_E164
@@ -92,10 +97,10 @@ def breadcrumb(name, path):
 
 
 # ---------------------------------------------------------------- Shell
-NAV = [('services.html', 'Services'), ('pricing.html', 'Pricing'), ('financing.html', 'Financing'), ('about.html', 'About Don'), ('faq.html', 'FAQ')]
+NAV = [('homeowners.html', 'Homeowners'), ('builders.html', 'Builders'), ('financing.html', 'Financing'), ('pricing.html', 'Pricing'), ('about.html', 'About'), ('faq.html', 'FAQ')]
 
 
-def head(title, desc, path, lds=(), preload_hero=False):
+def head(title, desc, path, lds=(), preload_hero=False, preload_img=None):
     full = title if 'Cusano' in title else f'{title} | {C.NAME}'
     assert len(full) <= 60, (full, len(full))
     assert len(desc) <= 155, (desc, len(desc))
@@ -128,7 +133,9 @@ def head(title, desc, path, lds=(), preload_hero=False):
 <link rel="preload" href="assets/fonts/newsreader-display.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="assets/fonts/plex-sans-400.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="assets/fonts/plex-sans-600.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="assets/fonts/newsreader-italic.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="css/styles.css">
+{HERO_PRELOAD if preload_hero else ""}{img_preload(preload_img) if preload_img else ""}
 <script>document.documentElement.classList.add('js')</script>
 {A11Y_BOOT}
 {ld}
@@ -146,7 +153,7 @@ def header(active):
     phone_item += '<li class="nav-cta-item"><a class="btn btn-p" href="contact.html">Book a free fit call</a></li>'
     return f'''<header class="site-header" id="top">
   <div class="utility"><div class="wrap">
-    <p>Paid building advisory for homeowners, owner-builders and contractors <span class="sep">|</span> {esc(C.REGION)}</p>
+    <p>Advice for homeowners, builders and contractors <span class="sep">|</span> {esc(C.AREA_LINE)} &amp; surrounding towns</p>
     <p>{HOURS_HTML} <span class="sep">|</span> {PHONE_HTML}</p>
   </div></div>
   <div class="wrap nav-bar">
@@ -166,26 +173,24 @@ def header(active):
 
 
 def footer():
-    svc_links = ''.join(f'<li><a href="services.html#{s["slug"]}">{esc(s["nav"])}</a></li>' for s in C.SERVICES[:5])
+    svc_links = '<li><a href="homeowners.html">Basements &amp; remodels</a></li><li><a href="builders.html">Builders &amp; contractors</a></li><li><a href="builders.html#growth">Business growth</a></li><li><a href="financing.html">Construction loans</a></li><li><a href="pricing.html">Pricing</a></li>'
     return f'''</main>
 <footer class="site-footer">
   <div class="wrap">
     <div class="footer-grid">
       <div>
         <img class="flogo" src="assets/brand/cusano-logo-horizontal-white.svg" alt="{esc(C.NAME)}" width="246" height="42" loading="lazy">
-        <p>Paid advice from a general contractor with more than forty years on job sites. By the hour or through your whole build.</p>
+        <p>Paid advice from a general contractor with more than forty years building in Waltham, Belmont, Westford and the towns around them.</p>
         <p class="small">{C.DISCLAIMER}</p>
       </div>
       <div>
-        <p class="foot-h">Services</p>
+        <p class="foot-h">How Don helps</p>
         <ul>{svc_links}</ul>
       </div>
       <div>
         <p class="foot-h">Company</p>
         <ul>
           <li><a href="about.html">About Don</a></li>
-          <li><a href="pricing.html">Pricing</a></li>
-          <li><a href="financing.html">Financing</a></li>
           <li><a href="faq.html">FAQ</a></li>
           <li><a href="contact.html">Book a fit call</a></li>
         </ul>
@@ -296,53 +301,194 @@ def cross_section():
 
 
 # ---------------------------------------------------------------- Pages
-def svc_cards(link=True):
-    out = []
-    for s in C.SERVICES:
-        href = s.get('link', f'services.html#{s["slug"]}')
-        out.append(f'''<a class="svc rv-i" href="{href}">{icon(s["icon"], "ic", 40)}<h3>{esc(s["title"])}</h3><p>{esc(s["short"])}</p><span class="more">{esc(s["price"])} {icon("arrow")}</span></a>''')
-    return ''.join(out)
+
+# ---------------------------------------------------------------- Imagery
+# All photographs are AI-generated ambiance (see site/assets/img/IMAGE-LICENCE.md). They are never
+# captioned or described as Don's or a client's work.
+IMG = {
+    'hero': (1536, 864, 'A new house framed and sheathed beside a classic colonial on a leafy street at sunset'),
+    'basement': (1200, 900, 'A finished basement family room with built-in oak shelving, recessed lights and an egress window'),
+    'remodel': (1200, 900, 'A kitchen remodel in an older home with new framing, wiring and plumbing roughed in'),
+    'multifamily': (1200, 900, 'A three-story multi-family building under construction with staging and stacked lumber'),
+    'plans': (1200, 900, 'Hands pointing at floor plans on a job-site table beside a tape measure and a square'),
+}
+
+
+def picture(name, sizes='(max-width: 900px) 100vw, 50vw', eager=False, cls='', alt=None):
+    w, h, a = IMG[name]
+    small = 960 if name == 'hero' else 640
+    load = 'fetchpriority="high" decoding="async"' if eager else 'loading="lazy" fetchpriority="low" decoding="async"'
+    c = f' class="{cls}"' if cls else ''
+    return (f'<picture{c}><source type="image/webp" srcset="assets/img/{name}-{small}.webp {small}w, assets/img/{name}.webp {w}w" sizes="{sizes}">'
+            f'<img src="assets/img/{name}.jpg" width="{w}" height="{h}" alt="{esc(alt if alt is not None else a)}" {load}></picture>')
+
+
+def checks(items):
+    return '<ul class="checks">' + ''.join(f'<li>{CHECK}<span>{esc(i)}</span></li>' for i in items) + '</ul>'
+
+
+def fixed_rows(rows):
+    return ''.join(f'<tr id="{slug}"><td><span class="pkg">{esc(n)}</span><span class="desc">{esc(d)}</span></td><td><span class="price num">{fee(p)}</span></td></tr>' for n, p, d, slug in rows)
+
+
+def ledger(rows):
+    return f'<table class="ledger"><thead><tr><th scope="col">Package</th><th scope="col">Price</th></tr></thead><tbody>{fixed_rows(rows)}</tbody></table>'
 
 
 def tier_cards():
     out = []
     for t in C.RETAINERS:
-        items = ''.join(f'<li>{CHECK}<span>{esc(i)}</span></li>' for i in t['items'])
-        flag = '<span class="flag">Recommended for most builds</span>' if t.get('rec') else ''
+        flag = '<span class="flag">Recommended for most remodels</span>' if t.get('rec') else ''
         cls = 'tier rec' if t.get('rec') else 'tier'
         btn = 'btn btn-p' if t.get('rec') else 'btn btn-s'
+        items = ''.join(f'<li>{CHECK}<span>{esc(i)}</span></li>' for i in t['items'])
         out.append(f'''<article class="{cls} rv-i" id="{t["slug"]}">{flag}<h3>{esc(t["name"])}</h3><p class="for">{esc(t["for"])}</p>
 <p class="amt num">{money(t["price"])}<small>/ month</small></p><p class="eff">{esc(t["terms"])}</p><ul>{items}</ul>
 <a class="{btn}" href="contact.html?plan={t["slug"]}">Start with a fit call</a></article>''')
     return ''.join(out)
 
 
+def builder_cards():
+    out = []
+    for t in C.BUILDER_PLANS:
+        flag = '<span class="flag">Recommended starting point</span>' if t.get('rec') else ''
+        cls = 'tier dark-tier rec' if t.get('rec') else 'tier dark-tier'
+        btn = 'btn btn-p' if t.get('rec') else 'btn btn-s'
+        items = ''.join(f'<li>{CHECK}<span>{esc(i)}</span></li>' for i in t['items'])
+        out.append(f'''<article class="{cls} rv-i" id="{t["slug"]}">{flag}<h3>{esc(t["name"])}</h3><p class="for">{esc(t["for"])}</p>
+<p class="amt num">${t["price"]}<small>{esc(t["unit"])}</small></p><ul>{items}</ul>
+<a class="{btn}" href="contact.html?plan={t["slug"]}">Start with a fit call</a></article>''')
+    return ''.join(out)
+
+
+def help_grid(items, cls=''):
+    return f'<div class="help-grid {cls}">' + ''.join(
+        f'<div class="help rv-i" style="--i:{i}"><span class="k num">0{i + 1}</span><h3>{esc(t)}</h3><p>{esc(d)}</p></div>' for i, (t, d) in enumerate(items)) + '</div>'
+
+
+def mosca_block(dark=True):
+    quote = esc(C.MOSCA_QUOTE) if C.MOSCA_QUOTE else ph('A sentence from Joe Mosca, in his words')
+    return f'''<figure class="story rv-i">
+  <p class="story-k">Case in point</p>
+  <blockquote><p>Don helped Joe Mosca grow <strong>J.&nbsp;Mosca Landscape &amp; Design</strong> in Waltham into a <i class="it">multi-million-dollar</i> business.</p></blockquote>
+  <p class="story-q">&ldquo;{quote}&rdquo;</p>
+  <figcaption>Joe Mosca, J. Mosca Landscape &amp; Design, Waltham</figcaption>
+</figure>'''
+
+
+# ---------------------------------------------------------------- Service-area map (signature 2)
+ROADS = {
+    '2': [(42.400, -71.150), (42.425, -71.215), (42.432, -71.300), (42.460, -71.352), (42.484, -71.430), (42.520, -71.480), (42.540, -71.530)],
+    '128': [(42.330, -71.255), (42.378, -71.252), (42.447, -71.238), (42.500, -71.200), (42.522, -71.140)],
+    '495': [(42.440, -71.530), (42.530, -71.492), (42.572, -71.420), (42.600, -71.352), (42.632, -71.300), (42.660, -71.230)],
+    '3': [(42.500, -71.190), (42.552, -71.268), (42.602, -71.362), (42.672, -71.430)],
+}
+SHIELD_AT = {'2': (42.472, -71.392), '128': (42.412, -71.245), '495': (42.551, -71.457), '3': (42.527, -71.230)}
+LABEL_POS = {  # (dx, dy, anchor) overrides for legibility
+    'Waltham': (0, 26, 'middle'), 'Belmont': (12, 5, 'start'), 'Westford': (-12, 5, 'end'), 'Weston': (-8, 4, 'end'),
+    'Watertown': (8, 14, 'start'), 'Arlington': (8, -6, 'start'), 'Winchester': (8, -4, 'start'), 'Woburn': (8, 4, 'start'),
+    'Newton': (8, 4, 'start'), 'Lincoln': (-8, 4, 'end'), 'Wayland': (-8, 4, 'end'), 'Sudbury': (-8, 4, 'end'),
+    'Boxborough': (0, -10, 'middle'), 'Littleton': (8, 4, 'start'), 'Lexington': (8, 4, 'start'), 'Concord': (-8, 4, 'end'),
+    'Carlisle': (8, 4, 'start'), 'Chelmsford': (8, 4, 'start'), 'Tyngsborough': (8, 4, 'start'), 'Lowell': (8, 4, 'start'),
+    'Billerica': (8, 4, 'start'), 'Bedford': (8, 4, 'start'), 'Burlington': (8, 4, 'start'), 'Acton': (-8, 4, 'end'),
+}
+
+
+def proj(lat, lon):
+    return 40 + (lon + 71.53) * 1106, 30 + (42.69 - lat) * 1500
+
+
+def area_map():
+    roads = []
+    for ref, pts in ROADS.items():
+        xy = [proj(a, b) for a, b in pts]
+        d = 'M' + ' L'.join(f'{x:.1f} {y:.1f}' for x, y in xy)
+        roads.append(f'<path class="road ln" pathLength="1" d="{d}"/>')
+        mx, my = proj(*SHIELD_AT[ref])
+        roads.append(f'<g class="shield"><rect x="{mx - 13:.1f}" y="{my - 9:.1f}" width="26" height="18" rx="3"/><text x="{mx:.1f}" y="{my + 4:.1f}" text-anchor="middle">{ref}</text></g>')
+    towns = []
+    for name, lat, lon, anchor in C.TOWNS:
+        x, y = proj(lat, lon)
+        dx, dy, a = LABEL_POS.get(name, (8, 4, 'start'))
+        if anchor:
+            towns.append(f'<g class="town anchor"><circle cx="{x:.1f}" cy="{y:.1f}" r="13" class="halo"/><circle cx="{x:.1f}" cy="{y:.1f}" r="5.5"/><text x="{x + dx:.1f}" y="{y + dy:.1f}" text-anchor="{a}">{name}</text></g>')
+        else:
+            towns.append(f'<g class="town"><circle cx="{x:.1f}" cy="{y:.1f}" r="2.8"/><text x="{x + dx:.1f}" y="{y + dy:.1f}" text-anchor="{a}">{name}</text></g>')
+    boston = '<g class="boston"><path d="M478 598H540M534 593l6 5-6 5" class="ln"/><text x="540" y="586" text-anchor="end">To Boston</text></g>'
+    return (f'<svg class="area-map" viewBox="0 0 560 620" role="img" aria-labelledby="map-t map-d"><title id="map-t">Service area map</title>'
+            f'<desc id="map-d">Map of the towns west and northwest of Boston that Cusano Building Advisory serves, centred on Waltham, Belmont and Westford.</desc>'
+            f'<rect class="map-bg" width="560" height="620" rx="6"/>{"".join(roads)}{boston}{"".join(towns)}</svg>')
+
+
+# ---------------------------------------------------------------- Pages
 def index():
-    facts = f'''<ul class="hero-facts"><li><strong class="num">{C.YEARS} years</strong>as a general contractor</li><li><strong>Every trade</strong>from plaster to plumbing</li><li><strong class="num">{money(C.RATE)}</strong>an hour, or monthly plans</li></ul>'''
-    trio = ''.join(f'<div class="rv-i" style="--i:{i}"><span class="k">{n}</span><h3>{t}</h3><p>{d}</p></div>' for i, (n, t, d) in enumerate(C.AUDIENCES))
+    paths = f'''<div class="paths">
+  <a class="path rv-i" href="homeowners.html">{picture("basement", "(max-width: 900px) 100vw, 50vw")}<span class="path-body"><span class="path-k">For homeowners</span><span class="path-h">Basements &amp; remodels</span><span class="path-p">Plan it right, hire the right contractor and keep the budget honest.</span><span class="path-more">How Don helps homeowners {ARROW}</span></span></a>
+  <a class="path rv-i" style="--i:1" href="builders.html">{picture("multifamily", "(max-width: 900px) 100vw, 50vw")}<span class="path-body"><span class="path-k">For builders &amp; contractors</span><span class="path-h">Advice, growth &amp; financing</span><span class="path-p">Single and multi-family, condos, your first house to sell, and the construction loan.</span><span class="path-more">How Don helps builders {ARROW}</span></span></a>
+</div>'''
     steps = ''.join(f'<li class="rv-i" style="--i:{i}"><span class="n">{i + 1}</span><h3>{t}</h3><p>{d}</p>{"<span class=free>Free · 15 minutes</span>" if free else ""}</li>' for i, (t, d, free) in enumerate(C.STEPS))
-    body = f'''<section class="hero"><div class="wrap hero-grid">
-  <div class="hero-copy">
-    {eyebrow('Building advisory<span class="eb-long"> · ' + esc(C.REGION) + '</span>')}
-    <h1>Forty years of building, on call for your project.</h1>
-    <p class="lede">{C.PERSON} has run job sites for more than four decades, from plaster and framing to electrical, plumbing and landscape. Book his time by the hour, or keep him in your corner for the whole build.</p>
-    <div class="cta-row"><a class="btn btn-p" href="contact.html">Book a fit call {ARROW}</a><a class="btn btn-s" href="pricing.html">See pricing</a></div>
-    <p class="hero-note">{icon('info')}<span>The fit call is free and takes 15 minutes. It&rsquo;s to see whether we&rsquo;re right for your project. Advice starts with a paid session.</span></p>
-    {facts}
+    towns = ' · '.join(t[0] for t in C.TOWNS)
+    body = f'''<section class="hero-photo">
+  {picture("hero", "(max-width: 760px) 62vw, 100vw", eager=True, cls="hero-img", alt="")}
+  <div class="hero-shade" aria-hidden="true"></div>
+  <div class="wrap hero-inner">
+    {eyebrow(esc(C.AREA_LINE) + '<span class="eb-long"> &amp; surrounding towns</span>')}
+    <h1>The builder you call <i class="it">before</i> you build.</h1>
+    <p class="lede">{C.PERSON} has spent more than forty years building basements, remodels, single-family homes and multi-family projects west of Boston. Homeowners call him to get it right. Builders call him to grow, and now we can finance the build.</p>
+    <div class="cta-row"><a class="btn btn-p" href="contact.html">Book a free fit call {ARROW}</a><a class="btn btn-ghost" href="pricing.html">See pricing</a></div>
+    <ul class="hero-chips"><li><strong class="num">{C.YEARS}</strong> years as a general contractor</li><li><strong>Plaster</strong> to plumbing to plowing</li><li><strong>Construction loans</strong> for builders</li></ul>
   </div>
-  <div class="hero-art"><figure>{cross_section()}<ol class="xs-legend" aria-hidden="true"><li><b>01</b>Site &amp; landscape</li><li><b>02</b>Foundation</li><li><b>03</b>Framing</li><li><b>04</b>Plaster &amp; finish</li><li><b>05</b>Electrical</li><li><b>06</b>Plumbing</li></ol><figcaption><span>Every layer of the house</span><span>Sheet 01</span></figcaption></figure></div>
+</section>
+
+<section class="section paths-sec" aria-labelledby="paths-h"><div class="wrap">
+  <div class="head"><div>{eyebrow('Two ways Don helps')}<h2 id="paths-h">Whether it&rsquo;s your basement or your next <i class="it">ten units</i>.</h2></div>
+  <p class="lede">Homeowners get an experienced builder on their side of the table. Contractors get the advice, the network and the capital to take on bigger work.</p></div>
+  {paths}
 </div></section>
 
-<section class="section rv" aria-labelledby="who-h"><div class="wrap">
-  <div class="head"><div>{eyebrow('Who Don helps')}<h2 id="who-h">An experienced builder on your side of the table.</h2></div>
-  <p class="lede">Contractors have their own interests. Don works for you: straight answers from someone who has done the work.</p></div>
-  <div class="trio">{trio}</div>
+<section class="section stone rv" aria-labelledby="layers-h"><div class="wrap split">
+  <div class="layers-art rv-i"><figure>{cross_section()}<ol class="xs-legend" aria-hidden="true"><li><b>01</b>Site &amp; landscape</li><li><b>02</b>Foundation</li><li><b>03</b>Framing</li><li><b>04</b>Plaster &amp; finish</li><li><b>05</b>Electrical</li><li><b>06</b>Plumbing</li></ol><figcaption><span>Every layer of the house</span><span>Sheet 01</span></figcaption></figure></div>
+  <div>
+    {eyebrow('Forty years on the job')}
+    <h2 id="layers-h">Started with a trowel. Learned <i class="it">every layer</i> since.</h2>
+    <p class="lede" style="margin-top:24px">Don began as a plasterer, then spent more than four decades as a general contractor. He knows the electrical, the plumbing, the carpentry and the landscape, how they fit together, and what each trade needs from the others.</p>
+    <ul class="trades">{''.join(f'<li>{t}</li>' for t in C.TRADES)}</ul>
+    <a class="text-link" href="about.html">Read Don&rsquo;s story {ARROW}</a>
+  </div>
 </div></section>
 
-<section class="section stone rv" aria-labelledby="svc-h"><div class="wrap">
-  <div class="head"><div>{eyebrow('What you get')}<h2 id="svc-h">Everything a builder knows, when you need it.</h2></div>
-  <p class="lede">Hourly answers, monthly advisory, town code and permits, bid reviews and trusted trades. Plus an introduction to our family&rsquo;s construction lender.</p></div>
-  <div class="svc-grid">{svc_cards()}</div>
+<section class="section dark rv" aria-labelledby="proof-h"><div class="wrap">
+  <div class="head"><div>{eyebrow('Track record')}<h2 id="proof-h">Builders grow when Don is in the room.</h2></div>
+  <p class="lede">Don has helped many builders take on bigger projects, and helped contractors with their first house so they could break into real estate.</p></div>
+  <div class="proof-grid">
+    {mosca_block()}
+    <div class="proof-side">
+      <div class="proof rv-i" style="--i:1"><span class="k num">01</span><h3>Builders taking on bigger work</h3><p>From single-family homes to multi-family, multi-unit and condo projects: budgets, sequencing, subs and town boards.</p></div>
+      <div class="proof rv-i" style="--i:2"><span class="k num">02</span><h3>Contractors into real estate</h3><p>Tradespeople who wanted to build for themselves. Don has helped contractors with their first house so they could break into real estate.</p></div>
+      <div class="proof rv-i" style="--i:3"><span class="k num">03</span><h3>Trade businesses scaling up</h3><p>Pricing, crews, equipment and new lines of work like snow plowing, the moves that turn a busy crew into a real company.</p></div>
+    </div>
+  </div>
+</div></section>
+
+<section class="section rv" aria-labelledby="fin-h"><div class="wrap split rev fin-split">
+  <div>
+    {eyebrow('Construction financing')}
+    <h2 id="fin-h">The advice <i class="it">and</i> the loan, from one family.</h2>
+    <p class="lede" style="margin-top:24px">Our family&rsquo;s lending company provides construction loans directly to builders and investors. No middleman, and a lender that understands the build because Don has reviewed it.</p>
+    {checks(["Construction loans for builders and investors", "First-time builders welcome", "Draws scheduled around real progress", "Budget reviewed by a 40-year builder", "Separate company; never required to work with Don", "Subject to the lender's approval"])}
+    <div class="cta-row"><a class="btn btn-p" href="financing.html">Financing details {ARROW}</a><a class="btn btn-s" href="builders.html">For builders</a></div>
+  </div>
+  <div class="photo-frame rv-i">{picture("plans")}</div>
+</div></section>
+
+<section class="section stone rv" aria-labelledby="area-h"><div class="wrap split">
+  <div class="map-frame rv-i">{area_map()}</div>
+  <div>
+    {eyebrow('Service area')}
+    <h2 id="area-h">Local to {esc(C.AREA_SENTENCE)}.</h2>
+    <p class="lede" style="margin-top:24px">Don knows these towns, their building departments and the trades who work in them. Site visits within 30 miles are included; advice by phone and video works anywhere.</p>
+    <p class="town-list">{towns}</p>
+  </div>
 </div></section>
 
 <section class="section dark rv" aria-labelledby="how-h"><div class="wrap">
@@ -352,75 +498,128 @@ def index():
 </div></section>
 
 <section class="section rv" aria-labelledby="price-h"><div class="wrap">
-  <div class="price-lead">
-    <div class="rate-card rv-i">
-      {eyebrow('Don&rsquo;s time')}
-      <p class="rate num">{money(C.RATE)}<small>/ hour</small></p>
-      <p>{C.FIRST_SESSION}</p>
-      <ul><li><span>{C.PACKS[0][0]}</span><span class="num">{money(C.PACKS[0][1])}</span></li><li><span>{C.PACKS[1][0]}</span><span class="num">{money(C.PACKS[1][1])}</span></li><li><span>Monthly plans</span><span class="num">from {money(C.RETAINERS[0]["price"])}</span></li><li><span>Fixed-fee services</span><span class="num">from $450</span></li></ul>
-      <a class="btn btn-p" href="pricing.html">See all pricing {ARROW}</a>
-    </div>
-    <div>
-      {eyebrow('Pricing')}
-      <h2 id="price-h">Clear prices, paid up front.</h2>
-      <p class="lede" style="margin-top:24px">One good hour can head off a change order that costs far more. Prices are published so you know where you stand before the first call.</p>
-      <div class="policy" style="margin-top:32px">{icon('clock')}<div><h3 class="serif-h3" style="margin-bottom:8px">Why the first call is short</h3><p class="muted">Advice is what we sell. The 15-minute fit call is free so you can meet Don and make sure it&rsquo;s a fit. It isn&rsquo;t a consultation, and that keeps every paid hour focused on your project.</p></div></div>
-    </div>
-  </div>
-</div></section>
-
-<section class="section stone rv" aria-labelledby="about-h"><div class="wrap split">
-  <figure class="portrait rv-i"><div class="pp"><img src="assets/brand/cusano-mark.svg" alt="" width="104" height="104"><span>Founder</span><strong>{C.PERSON}</strong></div><figcaption>{ph('Photo of Don')} to replace this panel before launch.</figcaption></figure>
-  <div>
-    {eyebrow('About Don')}
-    <h2 id="about-h">Started with a trowel. Forty years running jobs since.</h2>
-    <p class="lede" style="margin-top:24px">Don began his career as a plasterer, then spent more than forty years as a general contractor. He knows how the trades fit together because coordinating them has been his job for four decades.</p>
-    <ul class="trades">{''.join(f'<li>{t}</li>' for t in C.TRADES[:6])}</ul>
-    <a class="text-link" href="about.html">Read Don&rsquo;s story {ARROW}</a>
+  <div class="head"><div>{eyebrow('Pricing')}<h2 id="price-h">Clear prices, paid up front.</h2></div>
+  <p class="lede">One good hour can head off a change order that costs far more. Prices are published so you know where you stand before the first call.</p></div>
+  <div class="price-pair">
+    <div class="pp-card rv-i"><p class="path-k">Homeowners</p><p class="pp-big num">{money(C.RATE)}<small>/ hour</small></p>
+      <ul><li><span>Basement &amp; Remodel Plan</span><span class="num">$950</span></li><li><span>Plan &amp; Bid Review</span><span class="num">$750</span></li><li><span>Monthly plans</span><span class="num">from $1,000</span></li></ul>
+      <a class="btn btn-s" href="pricing.html#homeowners">Homeowner pricing</a></div>
+    <div class="pp-card dark rv-i" style="--i:1"><p class="path-k">Builders &amp; contractors</p><p class="pp-big num">$1,500<small>/ month</small></p>
+      <ul><li><span>Contractor Advisory</span><span class="num">$1,500/mo</span></li><li><span>Growth Advisory</span><span class="num">$3,000/mo</span></li><li><span>First Build Program</span><span class="num">$4,500</span></li></ul>
+      <a class="btn btn-p" href="pricing.html#builders">Builder pricing</a></div>
   </div>
 </div></section>
 
 {cta_band()}
 '''
-    return head(f'{C.NAME} | Expert Construction Advice',
-                'Paid advice from a general contractor with 40+ years of experience. Hourly calls, monthly advisory, town codes, bid reviews and trusted trades.',
-                '', [ORG]) + header('index.html') + body + footer()
+    return head(f'{C.NAME} | Waltham, Belmont & Westford',
+                'Paid advice from a general contractor with 40+ years building west of Boston: basements and remodels for homeowners, growth and financing for builders.',
+                '', [ORG], preload_hero=True) + header('index.html') + body + footer()
 
 
-def services():
-    blocks = []
-    for s in C.SERVICES:
-        pts = ''.join(f'<li>{CHECK}<span>{esc(p)}</span></li>' for p in s['points'])
-        more = f'<a class="text-link" href="{s["link"]}">About the lender {ARROW}</a>' if s.get('link') else f'<a class="text-link" href="{s["more"][1]}">{s["more"][0]} {ARROW}</a>'
-        blocks.append(f'''<article class="svc-detail rv" id="{s["slug"]}"><div>{icon(s["icon"], "ic", 44)}<h2>{esc(s["title"])}</h2><p class="from">{esc(s["price"])}</p></div>
-<div><p class="lede">{esc(s["short"])}</p><p>{esc(s["body"])}</p><ul class="checks">{pts}</ul>{more}</div></article>''')
-    contractor = f'''<section class="section stone rv" aria-labelledby="gc-h"><div class="wrap split rev">
-  <div>{eyebrow('For contractors')}<h2 id="gc-h">A senior builder to call when a job gets complicated.</h2>
-  <p class="lede" style="margin-top:24px">{esc(C.CONTRACTOR_PLAN[2])}</p>
-  <p class="muted">Hourly sessions work too, for a one-off estimate check, a detail you haven&rsquo;t built before or a code question in an unfamiliar town.</p>
-  <div class="cta-row"><a class="btn btn-p" href="contact.html?plan=contractor">Book a fit call {ARROW}</a><a class="btn btn-s" href="pricing.html#contractors">Contractor pricing</a></div></div>
-  <div class="rate-card rv-i"><p class="eyebrow"><span class="dim" aria-hidden="true"></span>{esc(C.CONTRACTOR_PLAN[0])}</p><p class="rate num">{money(C.CONTRACTOR_PLAN[1])}<small>/ month</small></p><p>Month to month. Cancel with 30 days&rsquo; notice.</p></div>
-</div></section>'''
-    ld = {"@context": "https://schema.org", "@type": "ItemList", "itemListElement": [
-        {"@type": "ListItem", "position": i + 1, "item": {"@type": "Service", "name": s["title"], "description": s["short"], "provider": {"@id": U + "/#business"}, "url": f"{U}/services.html#{s['slug']}"}} for i, s in enumerate([x for x in C.SERVICES if not x.get('affiliate')])]}
-    body = page_hero('Services', 'Five ways to put forty years of building on your project.',
-                     'Pay for an hour, a fixed-fee review or a monthly plan, all from one person who knows the trades. Plus an introduction to our family&rsquo;s lender if you want one.', 'Services') + \
-        f'<section class="section"><div class="wrap">{"".join(blocks)}</div></section>' + contractor + cta_band()
-    return head('Building Advice Services | Cusano Building Advisory', 'Hourly building advice, monthly advisory, Massachusetts town code and permit help, plan and bid review, trusted trades and construction financing.',
-                'services.html', [ORG, ld, breadcrumb('Services', 'services.html')]) + header('services.html') + body + footer()
+def homeowners():
+    body = f'''<section class="page-hero photo-hero rv"><div class="wrap split">
+  <div>
+    <nav class="crumbs" aria-label="Breadcrumb"><ol><li><a href="index.html">Home</a></li><li aria-current="page">Homeowners</li></ol></nav>
+    {eyebrow('For homeowners')}
+    <h1>Basements and remodels, done <i class="it">right</i> the first time.</h1>
+    <p class="lede">Before you hire a contractor, while the work is underway, or when something doesn&rsquo;t look right, Don is the experienced builder on your side of the table.</p>
+    <div class="cta-row"><a class="btn btn-p" href="contact.html?plan=basement-plan">Book a fit call {ARROW}</a><a class="btn btn-s" href="#prices">Homeowner prices</a></div>
+  </div>
+  <div class="photo-frame">{picture("basement", "(max-width: 900px) 100vw, 50vw", eager=True)}</div>
+</div></section>
+
+<section class="section rv" aria-labelledby="hh-h"><div class="wrap">
+  <div class="head"><div>{eyebrow('Where Don helps')}<h2 id="hh-h">The decisions that decide how it turns out.</h2></div>
+  <p class="lede">Most remodeling regrets come from decisions made before the first wall opens. Don helps you make them with forty years of jobs behind you.</p></div>
+  {help_grid(C.HOME_HELP)}
+</div></section>
+
+<section class="section stone rv" aria-labelledby="bp-h"><div class="wrap split rev">
+  <div>
+    {eyebrow('Start here')}
+    <h2 id="bp-h">The Basement &amp; Remodel Plan.</h2>
+    <p class="lede" style="margin-top:24px">Don walks the space with you for up to two hours, then gives you a written plan you can take to any contractor.</p>
+    {checks(["Scope and sequence of the work", "A realistic budget range", "What needs permits and licensed trades", "Moisture, egress and mechanical questions answered", "The questions to ask every contractor", "Written plan and a follow-up call"])}
+    <div class="cta-row"><a class="btn btn-p" href="contact.html?plan=basement-plan">Book a fit call {ARROW}</a><a class="btn btn-s" href="pricing.html#homeowners">All prices</a></div>
+  </div>
+  <div class="rate-card rv-i"><p class="eyebrow"><span class="dim" aria-hidden="true"></span>Fixed fee</p><p class="rate num">$950</p><p>One visit of up to two hours within 30 miles, a written plan and a 30-minute follow-up call.</p></div>
+</div></section>
+
+<section class="section rv" aria-labelledby="prices" id="prices"><div class="wrap">
+  <div class="head"><div>{eyebrow('Homeowner prices')}<h2>Pay for what you need.</h2></div>
+  <p class="lede">An hour at {money(C.RATE)}, a fixed-fee package, or a monthly plan that keeps Don involved from permit to punch list.</p></div>
+  {ledger(C.HOME_FIXED)}
+  <div class="tiers" style="margin-top:64px">{tier_cards()}</div>
+</div></section>
+
+<section class="section stone rv" aria-labelledby="rm-h"><div class="wrap split">
+  <div class="photo-frame rv-i">{picture("remodel")}</div>
+  <div>{eyebrow('Older homes')}<h2 id="rm-h">Every wall hides <i class="it">something</i>.</h2>
+  <p class="lede" style="margin-top:24px">Plaster and lath, knob-and-tube wiring, old galvanized pipe, framing that was never square. Don has opened up a lot of walls in these towns. He helps you plan for what&rsquo;s likely behind them, and react calmly when it&rsquo;s something else.</p>
+  <a class="text-link" href="faq.html">Homeowner questions {ARROW}</a></div>
+</div></section>
+''' + cta_band()
+    return head('Basement & Remodel Advice for Homeowners | Cusano', 'Basement and remodel advice for homeowners in Waltham, Belmont, Westford and nearby: planning, bid reviews, site visits and monthly plans.',
+                'homeowners.html', [ORG, breadcrumb('Homeowners', 'homeowners.html')], preload_img='basement') + header('homeowners.html') + body + footer()
+
+
+def builders():
+    fin = esc(C.LENDER_NAME) if C.LENDER_NAME else 'our family&rsquo;s lending company'
+    body = f'''<section class="page-hero photo-hero rv"><div class="wrap split">
+  <div>
+    <nav class="crumbs" aria-label="Breadcrumb"><ol><li><a href="index.html">Home</a></li><li aria-current="page">Builders</li></ol></nav>
+    {eyebrow('For builders &amp; contractors')}
+    <h1>Bigger projects. Better margins. <i class="it">Financing</i> available.</h1>
+    <p class="lede">For general contractors starting single-family, multi-family, multi-unit and condo projects, contractors building their first house to sell, and trade businesses ready to grow.</p>
+    <div class="cta-row"><a class="btn btn-p" href="contact.html?plan=contractor">Book a fit call {ARROW}</a><a class="btn btn-s" href="#plans">Builder plans</a></div>
+  </div>
+  <div class="photo-frame">{picture("multifamily", "(max-width: 900px) 100vw, 50vw", eager=True)}</div>
+</div></section>
+
+<section class="section rv" aria-labelledby="bh-h"><div class="wrap">
+  <div class="head"><div>{eyebrow('Where Don helps')}<h2 id="bh-h">Forty years of hard lessons, <i class="it">yours</i> for the asking.</h2></div>
+  <p class="lede">Don has run the jobs, made the payroll, met the town boards and fixed the mistakes. Builders hire him to skip the expensive ones.</p></div>
+  {help_grid(C.BUILDER_HELP)}
+</div></section>
+
+<section class="section dark rv" aria-labelledby="bs-h"><div class="wrap proof-grid">
+  {mosca_block()}
+  <div class="proof-side">
+    {eyebrow('Business development')}
+    <h2 id="bs-h">From busy crew to <i class="it">real company</i>.</h2>
+    <p class="lede" style="margin-top:24px">Don has built more than buildings. He knows what it takes to price work so it pays, hire ahead of growth, buy the right equipment and add lines of work like snow plowing that keep crews busy all year.</p>
+    <a class="text-link" href="#growth">Growth Advisory {ARROW}</a>
+  </div>
+</div></section>
+
+<section class="section stone rv" aria-labelledby="plans" id="plans"><div class="wrap">
+  <div class="head"><div>{eyebrow('Builder plans')}<h2>Plans for builders and contractors.</h2></div>
+  <p class="lede">Hourly sessions at {money(C.RATE)} work too, for a one-off estimate check, a detail you haven&rsquo;t built before or a code question in an unfamiliar town.</p></div>
+  <div class="tiers">{builder_cards()}</div>
+  <div style="margin-top:48px">{ledger(C.BUILDER_FIXED)}</div>
+</div></section>
+
+<section class="section rv" aria-labelledby="bf-h"><div class="wrap split rev fin-split">
+  <div>{eyebrow('Construction financing')}<h2 id="bf-h">Need the loan? We can provide it.</h2>
+  <p class="lede" style="margin-top:24px">{fin.capitalize() if not C.LENDER_NAME else fin} provides construction loans directly to builders and investors, including contractors financing their first house. Don&rsquo;s budget review means the lender already understands your project.</p>
+  <div class="cta-row"><a class="btn btn-p" href="financing.html">Financing details {ARROW}</a><a class="btn btn-s" href="contact.html?plan=financing">Ask about a loan</a></div></div>
+  <div class="photo-frame rv-i">{picture("plans")}</div>
+</div></section>
+''' + cta_band('Planning your next project?', 'Start with a 15-minute fit call. Tell us what you&rsquo;re building and where you want the business to go.')
+    return head('Advice & Financing for Builders | Cusano Building Advisory', 'Advice for contractors starting single-family, multi-family and condo projects, business growth coaching, and construction loans for builders.',
+                'builders.html', [ORG, breadcrumb('Builders', 'builders.html')], preload_img='multifamily') + header('builders.html') + body + footer()
 
 
 def pricing():
-    rows = ''.join(f'<tr id="{slug}"><td><span class="pkg">{esc(n)}</span><span class="desc">{esc(d)}</span></td><td><span class="price num">{fee(p)}</span></td></tr>' for n, p, d, slug in C.FIXED)
     packs = ''.join(f'<li><span>{esc(n)}</span><span class="num">{money(p)}</span></li>' for n, p, _ in C.PACKS)
     terms = ''.join(f'<li><strong>{esc(a)}</strong><span>{esc(b)}</span></li>' for a, b in C.TERMS)
-    offers = [{"@type": "Offer", "name": "Hourly advice", "price": str(C.RATE), "priceCurrency": "USD", "unitText": "hour"}] + \
-             [{"@type": "Offer", "name": t["name"], "price": str(t["price"]), "priceCurrency": "USD", "unitText": "month"} for t in C.RETAINERS] + \
-             [{"@type": "Offer", "name": C.CONTRACTOR_PLAN[0], "price": str(C.CONTRACTOR_PLAN[1]), "priceCurrency": "USD", "unitText": "month"}]
-    ld = {"@context": "https://schema.org", "@type": "Service", "name": "Building advisory", "provider": {"@id": U + "/#business"}, "areaServed": "Massachusetts",
-          "offers": offers}
+    offers = ([{"@type": "Offer", "name": "Hourly advice", "price": str(C.RATE), "priceCurrency": "USD", "unitText": "hour"}]
+              + [{"@type": "Offer", "name": t["name"], "price": str(t["price"]), "priceCurrency": "USD", "unitText": "month"} for t in C.RETAINERS]
+              + [{"@type": "Offer", "name": t["name"], "price": t["price"].replace(',', ''), "priceCurrency": "USD"} for t in C.BUILDER_PLANS])
+    ld = {"@context": "https://schema.org", "@type": "Service", "name": "Building advisory", "provider": {"@id": U + "/#business"}, "areaServed": "Massachusetts", "offers": offers}
     body = page_hero('Pricing', 'Published prices, paid up front.',
-                     f'One rate for Don&rsquo;s time, three monthly plans and a set of fixed-fee reviews. The first 15-minute call is free; advice starts at {money(C.RATE)} an hour.', 'Pricing') + f'''
+                     f'One rate for Don&rsquo;s time, fixed-fee packages for homeowners, and plans for builders. The first 15-minute call is free; advice starts at {money(C.RATE)} an hour.', 'Pricing') + f'''
 <section class="section rv" aria-labelledby="hourly-h"><div class="wrap price-lead">
   <div class="rate-card rv-i" id="hourly">
     {eyebrow('Hourly')}
@@ -432,54 +631,72 @@ def pricing():
   <div>
     {eyebrow('By the hour')}
     <h2 id="hourly-h">For a question, a decision or a second opinion.</h2>
-    <p class="lede" style="margin-top:24px">Phone, video, document review or time on site. Send drawings, bids and photos ahead and the first 15 minutes of review is included in your first session.</p>
-    <ul class="checks" style="margin-top:32px"><li>{CHECK}<span>Prepay online when you book</span></li><li>{CHECK}<span>Short written notes after each session</span></li><li>{CHECK}<span>Packs bring the rate down to $215</span></li><li>{CHECK}<span>Pack hours valid for 12 months</span></li></ul>
+    <p class="lede" style="margin-top:24px">Phone, video, document review or time on site, for homeowners and builders alike. Send drawings, bids and photos ahead and the first 15 minutes of review is included in your first session.</p>
+    {checks(["Prepay online when you book", "Short written notes after each session", "Packs bring the rate down to $215", "Pack hours valid for 12 months"])}
   </div>
 </div></section>
 
-<section class="section stone rv" aria-labelledby="plans-h"><div class="wrap">
-  <div class="head"><div>{eyebrow('Monthly advisory')}<h2 id="plans-h">Keep Don in your corner for the whole build.</h2></div>
-  <p class="lede">Set hours each month, site visits and fast replies. On a 10-month, $800k build, Build Partner comes to about $22,500, under 3% of construction cost.</p></div>
+<section class="section stone rv" aria-labelledby="homeowners"><div class="wrap">
+  <div class="head"><div>{eyebrow('Homeowners')}<h2 id="homeowners">Basements, remodels and everything in between.</h2></div>
+  <p class="lede">Fixed-fee packages for a defined piece of work, each with a written result you keep.</p></div>
+  {ledger(C.HOME_FIXED)}
+  <h3 class="serif-h3" style="margin:64px 0 32px" id="plans-h">Monthly plans: keep Don involved through the build</h3>
   <div class="tiers">{tier_cards()}</div>
-  <div class="wide-card rv-i" id="contractors"><div><h3>{esc(C.CONTRACTOR_PLAN[0])}</h3><p>{esc(C.CONTRACTOR_PLAN[2])} Month to month, 30 days&rsquo; notice.</p></div><p class="amt num">{money(C.CONTRACTOR_PLAN[1])}<small>/ month</small></p><a class="btn btn-s" href="contact.html?plan=contractor">Start with a fit call</a></div>
+  <p class="small muted" style="margin-top:24px">On a 10-month, $800k build, Build Partner comes to about $22,500, under 3% of construction cost.</p>
 </div></section>
 
-<section class="section rv" aria-labelledby="fixed-h"><div class="wrap">
-  <div class="head"><div>{eyebrow('Fixed-fee reviews')}<h2 id="fixed-h">One job, one price.</h2></div>
-  <p class="lede">For a defined piece of work with a written result. Paid up front; each comes with a summary you keep.</p></div>
-  <table class="ledger"><thead><tr><th scope="col">Package</th><th scope="col">Price</th></tr></thead><tbody>{rows}</tbody></table>
+<section class="section dark rv" aria-labelledby="builders"><div class="wrap">
+  <div class="head"><div>{eyebrow('Builders &amp; contractors')}<h2 id="builders">Plans for builders, developers and trade businesses.</h2></div>
+  <p class="lede">From your first house to your next multi-family project, plus the business behind them.</p></div>
+  <div class="tiers">{builder_cards()}</div>
+  <div style="margin-top:48px" class="ledger-dark">{ledger(C.BUILDER_FIXED)}</div>
 </div></section>
 
-<section class="section stone rv" aria-labelledby="terms-h"><div class="wrap">
+<section class="section rv" aria-labelledby="terms-h"><div class="wrap">
   <div class="head single"><div>{eyebrow('Terms')}<h2 id="terms-h">The fine print, in plain English.</h2></div></div>
   <ul class="terms-list">{terms}</ul>
 </div></section>
 ''' + cta_band()
-    return head('Pricing: $250/hr Advice | Cusano Building Advisory', 'Building advice at $250 an hour, monthly plans from $1,000 and fixed-fee reviews from $450. Free 15-minute fit call; all advice is paid.',
+    return head('Pricing: $250/hr Advice | Cusano Building Advisory', 'Building advice at $250 an hour, homeowner packages from $450, monthly plans from $1,000 and builder plans from $1,500 a month. Free 15-minute fit call.',
                 'pricing.html', [ORG, ld, breadcrumb('Pricing', 'pricing.html')]) + header('pricing.html') + body + footer()
 
 
 def financing():
     lender = esc(C.LENDER_NAME) if C.LENDER_NAME else ph('Lender legal name')
-    lic = esc(C.LENDER_LICENSE) if C.LENDER_LICENSE else ph('License type and number / NMLS ID, as confirmed by counsel')
-    body = page_hero('Financing', 'Construction loans through our family&rsquo;s lender.',
-                     f'The Cusano family also owns {lender}, a separate lending company that provides construction loans. Clients can ask for an introduction. Financing is not part of our advisory services.', 'Financing') + f'''
-<section class="section rv" aria-labelledby="why-h"><div class="wrap split rev">
+    lic = esc(C.LENDER_LICENSE) if C.LENDER_LICENSE else ph('Business-purpose lending statement or license/NMLS, as confirmed by counsel')
+    body = f'''<section class="page-hero photo-hero rv"><div class="wrap split">
   <div>
-    {eyebrow('Why it helps')}
-    <h2 id="why-h">A sound budget makes every financing conversation easier.</h2>
-    <p class="lede" style="margin-top:24px">As part of your advisory work, Don can review your scope, budget and schedule so you know what you&rsquo;re building and what it should cost before you talk to any lender.</p>
-    <ul class="checks"><li>{CHECK}<span>Budget and scope review is advisory work, billed as usual</span></li><li>{CHECK}<span>With your permission, Don can share your budget and schedule with the lender</span></li><li>{CHECK}<span>Rates and terms are discussed only with the lender</span></li><li>{CHECK}<span>Loans are subject to the lender&rsquo;s own approval</span></li></ul>
+    <nav class="crumbs" aria-label="Breadcrumb"><ol><li><a href="index.html">Home</a></li><li aria-current="page">Financing</li></ol></nav>
+    {eyebrow('Construction financing')}
+    <h1>Construction loans, <i class="it">direct</i> from our family.</h1>
+    <p class="lede">{lender}, our family&rsquo;s lending company, provides construction loans directly to builders and investors. Pair the loan with Don&rsquo;s advice and the people funding the build understand it.</p>
+    <div class="cta-row"><a class="btn btn-p" href="contact.html?plan=financing">Ask about a loan {ARROW}</a><a class="btn btn-s" href="builders.html">For builders</a></div>
   </div>
-  <div class="policy rv-i" style="align-self:start">{icon('bank')}<div><h3 class="serif-h3" style="margin-bottom:8px">Your choice, always</h3><p class="muted">Using our affiliated lender is never a condition of working with Don. You&rsquo;re free to finance with any lender you choose. Cusano Building Advisory receives no referral fee; because the lender is family-owned, the family may benefit if you choose it.</p></div></div>
+  <div class="photo-frame">{picture("plans", "(max-width: 900px) 100vw, 50vw", eager=True)}</div>
 </div></section>
-<section class="section stone rv" aria-labelledby="disc-h"><div class="wrap">
+
+<section class="section rv" aria-labelledby="who-h"><div class="wrap">
+  <div class="head"><div>{eyebrow('Who we lend to')}<h2 id="who-h">Built for builders.</h2></div>
+  <p class="lede">Business-purpose construction loans for the projects Don advises on every day.</p></div>
+  {help_grid([("First houses", "Contractors building or renovating their first house to sell or rent, the step that turns a trade into a real-estate business."), ("Single-family builds", "Ground-up homes and major renovations for builders and investors."), ("Multi-family and condos", "Two-families, multi-unit buildings and condo projects, with draws matched to the schedule."), ("Advice built in", "Don reviews the budget, schedule and scope, so problems surface before the money goes out.")])}
+</div></section>
+
+<section class="section stone rv" aria-labelledby="how2-h"><div class="wrap split rev">
+  <div>
+    {eyebrow('How it works')}
+    <h2 id="how2-h">One conversation about the build and the money.</h2>
+    {checks(["Tell us about the project on a fit call", "Don reviews the budget and schedule (advisory work, billed as usual)", "The lender reviews the deal and sets terms", "Draws follow real progress on site", "Rates and terms come from the lender, in writing", "Loans subject to underwriting and approval"])}
+  </div>
+  <div class="policy rv-i" style="align-self:start">{icon('bank')}<div><h3 class="serif-h3" style="margin-bottom:8px">Your choice, always</h3><p class="muted">Using our family&rsquo;s lender is never a condition of working with Don, and you&rsquo;re free to finance with anyone. Cusano Building Advisory receives no referral fee; because the lender is family-owned, the family benefits if you choose it.</p></div></div>
+</div></section>
+
+<section class="section rv" aria-labelledby="disc-h"><div class="wrap">
   <div class="head single"><div>{eyebrow('Disclosure')}<h2 id="disc-h">Affiliated business disclosure</h2></div></div>
-  <div class="disclosure"><p>{esc(C.NAME)} and {lender} are under common family ownership. {lender} is a separate company and makes its own lending decisions. {lic}. This page is not an offer or commitment to lend. Loan terms, rates and availability are set by the lender and depend on underwriting and approval. You are not required to use {lender} or any company we introduce as a condition of our advisory services.</p></div>
+  <div class="disclosure"><p>{esc(C.NAME)} and {lender} are under common family ownership. {lender} is a separate company that makes its own lending decisions. {lic}. Loans are made for business purposes to builders and investors. This page is not an offer or commitment to lend; terms, rates and availability are set by the lender and depend on underwriting and approval. You are not required to use {lender} or any company we introduce as a condition of our advisory services.</p></div>
 </div></section>
-''' + cta_band('Planning a build?', 'Start with a 15-minute fit call about the project. If you&rsquo;d like an introduction to the lender, just ask.')
-    return head('Construction Financing | Cusano Building Advisory', 'Construction loans through our affiliated family lending company, planned alongside your build. Never required to use our advisory services.',
-                'financing.html', [ORG, breadcrumb('Financing', 'financing.html')]) + header('financing.html') + body + footer()
+''' + cta_band('Have a project that needs funding?', 'Start with a 15-minute fit call about the build. We&rsquo;ll tell you how advice and financing can work for it.')
+    return head('Construction Loans for Builders | Cusano Building Advisory', 'Construction loans direct from our family lending company for builders and investors, paired with advice from a 40-year general contractor.',
+                'financing.html', [ORG, breadcrumb('Financing', 'financing.html')], preload_img='plans') + header('financing.html') + body + footer()
 
 
 def about():
@@ -487,62 +704,56 @@ def about():
     hic = f'MA HIC #{esc(C.HIC)}' if C.HIC else ph('MA HIC number, if current')
     trades = ''.join(f'<li>{t}</li>' for t in C.TRADES)
     body = page_hero('About Don', 'Started with a trowel. Forty years running jobs since.',
-                     f'{C.PERSON} has worked in construction for more than forty years: first as a plasterer, then as a general contractor coordinating the trades on the job.', 'About') + f'''
+                     f'{C.PERSON} has worked in construction for more than forty years in {esc(C.AREA_SENTENCE)}: first as a plasterer, then as a general contractor.', 'About') + f'''
 <section class="section rv" aria-labelledby="story-h"><div class="wrap split">
-  <figure class="portrait rv-i"><div class="pp"><img src="assets/brand/cusano-mark.svg" alt="" width="104" height="104"><span>Founder</span><strong>{C.PERSON}</strong></div><figcaption>{ph('Photo of Don')} to replace this panel before launch.</figcaption></figure>
+  <figure class="portrait rv-i"><div class="pp"><img src="assets/brand/cusano-mark.svg" alt="" width="104" height="104"><span>Founder</span><strong>{C.PERSON}</strong></div><figcaption>{ph('Photo of Don')}</figcaption></figure>
   <div>
     {eyebrow('The story')}
-    <h2 id="story-h">A plasterer&rsquo;s eye for what&rsquo;s underneath.</h2>
+    <h2 id="story-h">A plasterer&rsquo;s eye for <i class="it">what&rsquo;s underneath</i>.</h2>
     <p class="lede" style="margin-top:24px">Plaster goes on last, so a plasterer sees the work of every trade that came before. That is where Don started.</p>
-    <p>From there he became a general contractor and spent more than four decades running projects: hiring and managing subs, working with town building departments and solving the problems that show up halfway through a build. He knows the carpentry, electrical, plumbing and landscape sides of the work and how they fit together.</p>
-    <p>{esc(C.NAME)} puts all of that on your side of the table. Don doesn&rsquo;t bid on the projects he advises on, so his answers are about what&rsquo;s right for your build.</p>
-    <ul class="creds"><li><strong class="num">{C.YEARS} years</strong>as a general contractor</li><li><strong>Where it began</strong>Plastering</li><li><strong>Licenses</strong>{csl} · {hic}</li><li><strong>Based in</strong>{BASE_HTML}</li></ul>
+    <p>From there he became a general contractor and spent more than four decades running projects: basements, remodels, single-family homes and multi-family buildings, hiring and managing subs, working with town building departments and solving the problems that show up halfway through a build. Along the way he ran landscaping and snow plowing work too.</p>
+    <p>He has also spent years helping other people build: builders taking on bigger projects, contractors buying their first house to break into real estate, and trade businesses growing. He helped Joe Mosca grow J. Mosca Landscape &amp; Design in Waltham into a multi-million-dollar business.</p>
+    <p>{esc(C.NAME)} puts all of that on your side of the table. Don doesn&rsquo;t bid on the projects he advises on, so his answers are about what&rsquo;s right for you.</p>
+    <ul class="creds"><li><strong class="num">{C.YEARS} years</strong>as a general contractor</li><li><strong>Where it began</strong>Plastering</li><li><strong>Licenses</strong>{csl} · {hic}</li><li><strong>Area</strong>{esc(C.AREA_SENTENCE)}</li></ul>
   </div>
 </div></section>
 <section class="section dark rv" aria-labelledby="trades-h"><div class="wrap split rev">
-  <div>{eyebrow('What he knows')}<h2 id="trades-h">The trades on the job, and how they fit together.</h2>
-  <p class="lede" style="margin-top:24px">Most experts know one system. A general contractor has to know the order everything goes in, where the trades collide and what each one needs from the others.</p>
+  <div>{eyebrow('What he knows')}<h2 id="trades-h">The trades, the towns and the business.</h2>
+  <p class="lede" style="margin-top:24px">Most experts know one system. Don knows the order everything goes in, where the trades collide, how the towns work, and how to run the company that does the work.</p>
   <ul class="trades">{trades}</ul></div>
   <div><blockquote class="quote">&ldquo;{ph('A line from Don in his own words')}&rdquo;</blockquote><p class="quote-by">{C.PERSON}</p></div>
 </div></section>
 <section class="section rv" aria-labelledby="how-don-h"><div class="wrap">
   <div class="head"><div>{eyebrow('How Don works')}<h2 id="how-don-h">Straight answers, in writing.</h2></div>
-  <p class="lede">Every session ends with written notes: what was decided, what to watch for and what to do next.</p></div>
-  <div class="trio"><div class="rv-i"><span class="k">01</span><h3>Plain talk</h3><p>No jargon and no selling. If something is a bad idea, he&rsquo;ll tell you and explain why.</p></div><div class="rv-i" style="--i:1"><span class="k">02</span><h3>Your side only</h3><p>He doesn&rsquo;t bid on the jobs he advises on, and any relationship with a trade partner is disclosed before you hire them.</p></div><div class="rv-i" style="--i:2"><span class="k">03</span><h3>Knows the limits</h3><p>When a project needs a stamped drawing, an engineer or an attorney, he&rsquo;ll say so and help you find one.</p></div></div>
+  <p class="lede">Every session ends with short written notes: what was decided, what to watch for and what to do next.</p></div>
+  {help_grid([("Plain talk", "No jargon and no selling. If something is a bad idea, he'll tell you and explain why."), ("Your side only", "He doesn't bid on the jobs he advises on, and any payment from a trade partner is disclosed before you hire them."), ("Knows the limits", "When a project needs a stamped drawing, an engineer, an attorney or a licensed trade, he'll say so and help you find one."), ("Local", "Waltham, Belmont, Westford and the towns between: the building departments, the soils, the old houses and the trades.")])}
 </div></section>
 ''' + cta_band()
-    person = {"@context": "https://schema.org", "@type": "Person", "name": C.PERSON, "jobTitle": "Founder", "worksFor": {"@id": U + "/#business"},
-              "knowsAbout": C.TRADES}
-    return head('About Don Cusano | Cusano Building Advisory', 'Don Cusano started as a plasterer and spent 40+ years as a general contractor. Now his experience is on your side of the table.',
+    person = {"@context": "https://schema.org", "@type": "Person", "name": C.PERSON, "jobTitle": "Founder", "worksFor": {"@id": U + "/#business"}, "knowsAbout": C.TRADES}
+    return head('About Don Cusano | Cusano Building Advisory', 'Don Cusano started as a plasterer and spent 40+ years as a general contractor west of Boston. Now his experience is on your side of the table.',
                 'about.html', [ORG, person, breadcrumb('About Don', 'about.html')]) + header('about.html') + body + footer()
 
 
 def faq():
-    groups = []
-    qa = []
+    groups, qa = [], []
     for g, items in C.FAQ:
         dets = ''.join(f'<details><summary>{esc(q)}<span class="pm" aria-hidden="true"></span></summary><div class="ans"><p>{esc(a)}</p></div></details>' for q, a in items)
         groups.append(f'<div class="faq-group rv"><h2>{esc(g)}</h2><div class="faq">{dets}</div></div>')
         qa += [{"@type": "Question", "name": q, "acceptedAnswer": {"@type": "Answer", "text": a}} for q, a in items]
     ld = {"@context": "https://schema.org", "@type": "FAQPage", "mainEntity": qa}
-    body = page_hero('FAQ', 'Questions, answered plainly.', 'How the fit call works, what Don does and doesn&rsquo;t do, and how billing works. Anything else, ask on your fit call.', 'FAQ') + \
+    body = page_hero('FAQ', 'Questions, answered plainly.', 'How the fit call works, what Don does for homeowners and builders, billing and financing. Anything else, ask on your fit call.', 'FAQ') + \
         f'<section class="section"><div class="wrap"><div class="narrow">{"".join(groups)}</div></div></section>' + cta_band()
-    return head('FAQ | Cusano Building Advisory', 'How the free fit call works, why consultations are paid, what Don does and does not do, billing, travel and financing.',
+    return head('FAQ | Cusano Building Advisory', 'How the free fit call works, why consultations are paid, help for homeowners and builders, billing, travel and construction financing.',
                 'faq.html', [ORG, ld, breadcrumb('FAQ', 'faq.html')]) + header('faq.html') + body + footer()
 
 
-MAP_SVG = '''<svg viewBox="0 0 480 220" role="img" aria-label="Simplified map of Massachusetts with the base marked"><rect width="480" height="220" fill="#ECE5D9"/>
-<path d="M28 70 L330 52 L338 40 L360 46 L366 62 L392 70 L404 92 L432 96 L452 120 L446 132 L424 128 L410 140 L396 128 L384 142 L360 150 L352 166 L330 160 L318 146 L36 160 Z" fill="#F6F2EB" stroke="#1B2226" stroke-width="1.4" stroke-linejoin="round"/>
-<path d="M120 64V156M210 60V152M290 56V150" stroke="#D8CFC1" stroke-width="1" stroke-dasharray="3 4"/>
-<circle cx="300" cy="78" r="44" fill="none" stroke="#A9772E" stroke-width="1.2" stroke-dasharray="4 4"/>
-<circle cx="300" cy="78" r="6" fill="#8E3B26"/><circle cx="300" cy="78" r="11" fill="none" stroke="#8E3B26" stroke-width="1.2"/>
-<text x="318" y="30" font-family="IBM Plex Sans, Arial, sans-serif" font-size="11" font-weight="600" letter-spacing="1.2" fill="#545B60">SITE VISITS · ~30 MI</text>
-<text x="40" y="196" font-family="IBM Plex Sans, Arial, sans-serif" font-size="11" font-weight="600" letter-spacing="1.2" fill="#545B60">ADVICE BY PHONE AND VIDEO ANYWHERE</text></svg>'''
-
-
 def contact():
-    plan_opts = ''.join(f'<option value="{t["slug"]}">{esc(t["name"])} ({money(t["price"])}/mo)</option>' for t in C.RETAINERS)
-    roles = ['Homeowner', 'Owner-builder', 'General contractor', 'Developer / investor', 'Buyer']
+    opts = [('hourly', f'Hourly session ({money(C.RATE)}/hr)'), ('basement-plan', 'Basement & Remodel Plan ($950)')] + \
+        [(t['slug'], f'{t["name"]} ({money(t["price"])}/mo)') for t in C.RETAINERS] + \
+        [(t['slug'], f'{t["name"]} (${t["price"]} {t["unit"]})') for t in C.BUILDER_PLANS] + \
+        [('review', 'A fixed-fee review'), ('financing', 'A construction loan')]
+    plan_opts = ''.join(f'<option value="{v}">{esc(l)}</option>' for v, l in opts)
+    roles = ['Homeowner', 'General contractor', 'Trade business', 'Developer / investor', 'Buyer']
     chips = ''.join(f'<label><input type="radio" name="role" value="{r}"{" required" if i == 0 else ""}><span>{r}</span></label>' for i, r in enumerate(roles))
     phone_line = f'<a class="contact-line" href="tel:{C.PHONE_E164}">{icon("phone")}{C.PHONE}</a>' if C.PHONE else f'<p class="contact-line">{icon("phone")}{ph("Phone number")}</p>'
     body = page_hero('Book a fit call', 'Book a free 15&#8209;minute fit&nbsp;call.',
@@ -559,10 +770,10 @@ def contact():
         <div class="field"><label for="f-phone">Phone</label><input id="f-phone" name="phone" type="tel" autocomplete="tel" required></div>
         <div class="field full"><label for="f-email">Email</label><input id="f-email" name="email" type="email" autocomplete="email" required></div>
         <div class="field full"><fieldset><legend>You are a&hellip;</legend><div class="chips">{chips}</div></fieldset></div>
-        <div class="field"><label for="f-town">Project town</label><input id="f-town" name="town" autocomplete="address-level2" placeholder="e.g. Westford"></div>
+        <div class="field"><label for="f-town">Project town</label><input id="f-town" name="town" autocomplete="address-level2" placeholder="e.g. Belmont"></div>
+        <div class="field"><label for="f-type">Project type</label><select id="f-type" name="project_type"><option value="">Choose one</option><option>Basement</option><option>Remodel or addition</option><option>Single-family build</option><option>Multi-family or multi-unit</option><option>Condo project</option><option>First house to sell or rent</option><option>Growing my business</option><option>Other</option></select></div>
         <div class="field"><label for="f-stage">Stage</label><select id="f-stage" name="stage"><option value="">Choose one</option><option>Planning or design</option><option>Getting bids</option><option>Permitting</option><option>Under construction</option><option>Problem on a job</option><option>Buying a property</option></select></div>
-        <div class="field"><label for="f-type">Project type</label><select id="f-type" name="project_type"><option value="">Choose one</option><option>New home</option><option>Addition</option><option>Renovation</option><option>Kitchen or bath</option><option>Exterior or site work</option><option>Other</option></select></div>
-        <div class="field"><label for="f-interest">Interested in <span class="opt">(optional)</span></label><select id="f-interest" name="interest"><option value="">Not sure yet</option><option value="hourly">Hourly session ({money(C.RATE)}/hr)</option>{plan_opts}<option value="contractor">Contractor Advisory ($1,500/mo)</option><option value="review">A fixed-fee review</option><option value="financing">Financing introduction</option></select></div>
+        <div class="field"><label for="f-interest">Interested in <span class="opt">(optional)</span></label><select id="f-interest" name="interest"><option value="">Not sure yet</option>{plan_opts}</select></div>
         <div class="field full"><label for="f-msg">What are you building, and where are you stuck?</label><textarea id="f-msg" name="message" required></textarea></div>
       </div>
       <button class="btn btn-p" type="submit">Request my fit call {ARROW}</button>
@@ -576,14 +787,13 @@ def contact():
       <a class="contact-line" href="mailto:{C.EMAIL}">{icon('mail')}{C.EMAIL}</a>
       {phone_line}
       <p class="contact-line">{icon('clock')}{HOURS_HTML}</p>
-      <div class="map-card">{MAP_SVG}<a href="{MAPS_URL}" target="_blank" rel="noopener"><span>Based in {BASE_HTML}. Open in Google Maps</span>{icon('ext')}</a></div>
+      <div class="map-card">{area_map()}<a href="{MAPS_URL}" target="_blank" rel="noopener"><span>Based in {BASE_HTML}. Open in Google Maps</span>{icon('ext')}</a></div>
     </div>
   </aside>
 </div></section>
 '''
     return head('Book a Free Fit Call | Cusano Building Advisory', 'Request a free 15-minute fit call with Don Cusano. Tell us what you are building; advice starts with your first paid session.',
                 'contact.html', [ORG, breadcrumb('Book a fit call', 'contact.html')]) + header('contact.html') + body + footer()
-
 
 def legal(kind):
     today = 'December 2026'
@@ -637,45 +847,53 @@ def notfound():
     return h.replace('content="index, follow, max-image-preview:large"', 'content="noindex, follow"') + header('') + body + footer()
 
 
-PAGES = {'index.html': index, 'services.html': services, 'pricing.html': pricing, 'financing.html': financing, 'about.html': about,
-         'faq.html': faq, 'contact.html': contact, 'privacy.html': lambda: legal('privacy'), 'terms.html': lambda: legal('terms'),
+
+PAGES = {'index.html': index, 'homeowners.html': homeowners, 'builders.html': builders, 'pricing.html': pricing, 'financing.html': financing,
+         'about.html': about, 'faq.html': faq, 'contact.html': contact, 'privacy.html': lambda: legal('privacy'), 'terms.html': lambda: legal('terms'),
          'thanks.html': thanks, '404.html': notfound}
 
 if __name__ == '__main__':
     os.makedirs(OUT, exist_ok=True)
+    old = os.path.join(OUT, 'services.html')
+    if os.path.exists(old):
+        os.remove(old)
     for name, fn in PAGES.items():
         doc = fn()
         assert doc.count('<h1') == 1, name
         with open(os.path.join(OUT, name), 'w') as f:
             f.write(doc)
         print('wrote', name, len(doc))
-    prio = {'index.html': '1.0', 'pricing.html': '0.9', 'services.html': '0.9', 'contact.html': '0.8', 'about.html': '0.7', 'faq.html': '0.7', 'financing.html': '0.6', 'privacy.html': '0.2', 'terms.html': '0.2'}
+    prio = {'index.html': '1.0', 'homeowners.html': '0.9', 'builders.html': '0.9', 'pricing.html': '0.9', 'financing.html': '0.8', 'contact.html': '0.8',
+            'about.html': '0.7', 'faq.html': '0.7', 'privacy.html': '0.2', 'terms.html': '0.2'}
     urls = ''.join(f'  <url><loc>{U}/{"" if n == "index.html" else n}</loc><priority>{p}</priority></url>\n' for n, p in prio.items())
     open(os.path.join(OUT, 'sitemap.xml'), 'w').write(f'<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n{urls}</urlset>\n')
     open(os.path.join(OUT, 'robots.txt'), 'w').write(f'User-agent: *\nAllow: /\n\nUser-agent: GPTBot\nAllow: /\n\nUser-agent: ClaudeBot\nAllow: /\n\nUser-agent: PerplexityBot\nAllow: /\n\nUser-agent: Google-Extended\nAllow: /\n\nSitemap: {U}/sitemap.xml\n')
-    svcs = '\n'.join(f'- {s["title"]}: {s["short"]} ({s["price"]})' for s in C.SERVICES)
+    home = '\n'.join(f'- {n}: {fee(p)}. {d}' for n, p, d, _ in C.HOME_FIXED)
     tiers = '\n'.join(f'- {t["name"]}: ${t["price"]:,}/month. {t["for"]}' for t in C.RETAINERS)
-    fixed = '\n'.join(f'- {n}: {fee(p)}. {d}' for n, p, d, _ in C.FIXED)
+    bplans = '\n'.join(f'- {t["name"]}: ${t["price"]} {t["unit"]}. {t["for"]}' for t in C.BUILDER_PLANS)
+    bfixed = '\n'.join(f'- {n}: {fee(p)}. {d}' for n, p, d, _ in C.BUILDER_FIXED)
     open(os.path.join(OUT, 'llms.txt'), 'w').write(f'''# {C.NAME}
 
-> Paid building advisory from {C.PERSON}, a general contractor with more than 40 years of experience who started as a plasterer. Serves homeowners, owner-builders and general contractors in {C.REGION}, with advice by phone and video anywhere.
+> Paid building advice from {C.PERSON}, a general contractor for more than 40 years who started as a plasterer, serving {C.AREA_SENTENCE} in Massachusetts. Homeowners: basements and remodels. Builders and contractors: single-family, multi-family, multi-unit and condo projects, first houses to break into real estate, and business development. Construction loans for builders and investors come from a separate family-owned lending company.
 
-The first 15-minute fit call is free and is not a consultation. All advice is paid. He is not a building official, home inspector, licensed electrician or plumber, architect, engineer or appraiser. Construction loans are offered by a separate family-owned lending company, not by the advisory business.
+The first 15-minute fit call is free and is not a consultation. All advice is paid. Don does not bid on projects he advises on. He is not a building official, home inspector, licensed electrician or plumber, architect, engineer or appraiser.
 
-## Services
-{svcs}
+## Hourly
+- ${C.RATE}/hour. First session one-hour minimum; then 30-minute minimum, 15-minute increments. Packs: 5 hours $1,150; 10 hours $2,150.
 
-## Pricing
-- Hourly: ${C.RATE}/hour. First session one-hour minimum; then 30-minute minimum, 15-minute increments.
-- Packs: 5 hours $1,150; 10 hours $2,150.
+## Homeowners
+{home}
 {tiers}
-- {C.CONTRACTOR_PLAN[0]}: ${C.CONTRACTOR_PLAN[1]:,}/month.
-{fixed}
+
+## Builders and contractors
+{bplans}
+{bfixed}
 
 ## Pages
-- [Services]({U}/services.html)
-- [Pricing]({U}/pricing.html)
+- [Homeowners]({U}/homeowners.html)
+- [Builders]({U}/builders.html)
 - [Financing]({U}/financing.html)
+- [Pricing]({U}/pricing.html)
 - [About Don]({U}/about.html)
 - [FAQ]({U}/faq.html)
 - [Book a fit call]({U}/contact.html)
